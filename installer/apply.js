@@ -11,7 +11,7 @@ for(const [name,hash]of Object.entries(manifest)){if(name.includes('..')||name.s
 try{const secret=fs.readFileSync(W+'/gallery.token','utf8').trim();for(const route of ['/download/status','/apps/status']){const j=JSON.parse(cmd('curl',['-fsS','-m','3','-H','X-Tanados-Token: '+secret,'http://127.0.0.1:8775'+route]));if(['downloading','converting','installing','removing'].includes(j.status))throw Error('BUSY: wait for the current operation');}}catch(e){if(e.message.startsWith('BUSY:'))throw e;}
 const original=digest(D+'/app/index.html');if(original!==profile.frontend)throw Error('Home changed since preflight; nothing applied');
 const files=[];
-for(const name of ['media_server.js','wallpaper_provider.js','network.js','storage.js','management_server.js','app_store.js','startup_home.js','app_launch_policy.js'])files.push([T+'/service/'+name,W+'/'+name]);
+for(const name of ['media_server.js','wallpaper_provider.js','network.js','storage.js','management_server.js','app_store.js','startup_home.js','app_launch_policy.js','display_target.js'])files.push([T+'/service/'+name,W+'/'+name]);
 for(const name of ['tanados-media.service','tanados-management.service'])files.push([T+'/installer/'+name,W+'/'+name]);
 files.push([T+'/index.html',D+'/app/index.html'],[T+'/theme/theme.json',D+'/themes/neon/theme.json'],[T+'/installer/restore.js',R+'/restore-personal-ui.js'],[T+'/installer/guard.js',R+'/neondeck-guard.js'],[T+'/installer/uninstall.js',R+'/neondeck-uninstall.js']);
 files.push([T+'/installer/startup-settings.js',R+'/neondeck-startup-settings.js']);

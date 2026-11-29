@@ -34,7 +34,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,x-tanados-token','Access-Control-Allow-Methods':'GET,HEAD,POST,OPTIONS'});res.end();return;}
  const url=new URL(req.url,'http://127.0.0.1');
  // Only fixed package-management routes reach the privileged local broker.
- if(/^\/apps\/(catalog|removable|status|install|remove|launch-privacy|prepare-launch)$/.test(url.pathname)||/^\/apps\/icon\/[A-Za-z0-9._-]{1,120}$/.test(url.pathname)){
+ if(/^\/apps\/(catalog|removable|status|install|remove|launch-privacy|prepare-launch|display-launch)$/.test(url.pathname)||/^\/apps\/icon\/[A-Za-z0-9._-]{1,120}$/.test(url.pathname)){
   if(!url.pathname.startsWith('/apps/icon/')&&!authorized(req))return json(res,403,{error:'Authentication required'});
   if(url.pathname.startsWith('/apps/icon/')&&req.method!=='GET')return json(res,405,{error:'Method not allowed'});
   let payload;try{payload=req.method==='POST'?Buffer.from(JSON.stringify(await readBody(req))):null;}catch(e){return json(res,400,{error:e.message});}

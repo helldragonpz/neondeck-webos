@@ -10,25 +10,26 @@
  function icon(name){return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(drawings[name]||drawings.pc)+'</svg>';}
  function installed(id){return typeof apps!=='undefined'&&apps.some(function(a){return a.id===id;});}
  function guide(){openMenu('Connect your PC',[
-  {label:'PC screen with Moonlight',ndWireless:'pc',desc:'1. Run Sunshine on your PC.\n2. Open PC screen on the TV and add your PC.\n3. Enter the TV’s pairing PIN in Sunshine’s local web page.\n4. Select Desktop to stream the screen and sound.',stay:true,fn:function(){openPC();}},
-  {label:'Picture and sound',ndWireless:'share',desc:'Start with 1920 × 1080, 60 fps, H.264 and 15–20 Mbps in Moonlight Settings. Keep stereo sound. Try higher quality after the first stream is smooth. For films, select Desktop and start your player on the PC.',stay:true,fn:quality},
-  {label:'Windows and Linux PCs',ndWireless:'pc',desc:'Run Sunshine on the PC you want to watch. Both Windows and supported Linux hosts use the same Moonlight receiver on the TV. Add and pair each PC separately, then select its Desktop.',stay:true,fn:openPC},
+  {label:'Fourth monitor with Moonlight',ndWireless:'pc',desc:'1. Enable the separate TV monitor on your PC.\n2. Open TV monitor here and select the TV profile in Moonlight.\n3. Enter the TV’s pairing PIN in that profile’s Sunshine web page.\n4. Select TV - Fourth monitor, then move windows from the PC.',stay:true,fn:function(){openPC();}},
+  {label:'Picture and sound',ndWireless:'share',desc:'Start with 1920 × 1080, 60 fps, H.264 and 15–20 Mbps in Moonlight Settings. Keep stereo sound. Try higher quality after the first stream is smooth. Match the PC virtual display resolution to Moonlight, then move your player onto it.',stay:true,fn:quality},
+  {label:'Move windows from your PC',ndWireless:'pc',desc:'The PC needs a separate virtual display to extend its desktop. The NeonDeck KDE helper adds one to the right of your existing screens. Drag a player across the right edge using the PC mouse. The dedicated TV profile keeps PC input local.',stay:true,fn:openPC},
   {label:'Back to Home',ndWireless:'guide',desc:'The TV Home button returns to NeonDeck. Hold Back in Moonlight for the stream overlay, then disconnect without quitting the PC application to keep your player running.',fn:closeMenus}
  ]);}
  function openPC(){
-  if(installed(moonlight)){launch(moonlight);return;}
+  if(installed(moonlight)){openReceiver();return;}
   toast('Checking Moonlight in App Shop…');
   H.api('/apps/catalog?q=Moonlight').then(function(d){
    if(document.hidden)return;
    var app=d.apps&&d.apps.filter(function(a){return a.id===moonlight;})[0];
    if(!app)throw Error('Moonlight is not in the current Homebrew catalogue. Try App Shop again later.');
-   if(app.installed){launch(moonlight);return;}
+   if(app.installed){openReceiver();return;}
    H.appDetails(app,false);
   }).catch(function(e){toast(e.message,true);});
  }
+ function openReceiver(){H.api('/apps/display-launch',{}).then(function(r){if(!r.configured&&!document.hidden)launch(moonlight);}).catch(function(){if(!document.hidden)launch(moonlight);});}
  function quality(){openMenu('Picture and sound',[{note:'Change quality in Moonlight → Settings. These controls apply to the PC stream, independently of your Home wallpaper.'},{label:'Open Moonlight',ndWireless:'pc',desc:'Start with 1920 × 1080, 60 fps, H.264, stereo and 15–20 Mbps. Use a strong Wi-Fi signal or a wired connection. Try higher quality after the first stream is smooth. The PC screen must be available for Sunshine to capture.',fn:openPC}]);}
  function menu(){openMenu('Wireless display',[
-  {label:'PC screen',sub:installed(moonlight)?'Moonlight installed':'Set up Moonlight',ndWireless:'pc',desc:'Stream your PC screen and sound to this TV over your home network. Open a paired PC in Moonlight, then choose Desktop. Sunshine must be running on the PC.',stay:true,fn:openPC},
+  {label:'TV monitor',sub:installed(moonlight)?'Extra PC screen':'Set up Moonlight',ndWireless:'pc',desc:'Use this TV as a separate PC monitor. Enable the virtual TV display on the PC, open its paired TV profile in Moonlight and choose TV - Fourth monitor. Move windows from the PC with your usual mouse and keyboard.',stay:true,fn:openPC},
   {label:'Picture and sound',sub:'Resolution · frame rate · audio',ndWireless:'share',desc:'Choose a sensible starting profile, adjust quality in Moonlight and keep the PC player running when disconnecting. Stream quality is separate from Home wallpaper settings.',stay:true,fn:quality},
   {label:'Connection guide',sub:'Pairing · quality · controls',ndWireless:'guide',desc:'Get started with Sunshine and Moonlight, choose stream quality and learn how to return Home without closing your film on the PC.',stay:true,fn:guide}
  ]);}

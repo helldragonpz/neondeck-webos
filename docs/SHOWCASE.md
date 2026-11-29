@@ -1,6 +1,14 @@
 # NeonDeck on a real LG TV
 
-These are unedited 1920×1080 display captures from an LG **55UR73003LA**, firmware **33.31.75**, webOS 25. The gallery includes NeonDeck **0.7.0**, **0.6.0** and **0.5.0** on 29 November and **0.4.0** on 27 November 2026. They show the personalised test TV. Other owners choose their own apps, inputs and wallpapers; the installer starts with an empty wallpaper library.
+These are unedited 1920×1080 display captures from an LG **55UR73003LA**, firmware **33.31.75**, webOS 25. The gallery includes NeonDeck **0.8.0**, **0.7.0**, **0.6.0** and **0.5.0** on 29 November and **0.4.0** on 27 November 2026. They show the personalised test TV. Other owners choose their own apps, inputs and wallpapers; the installer starts with an empty wallpaper library.
+
+## A separate fourth PC monitor - 0.8.0
+
+![Live fourth PC display on the real TV](images/tv/fourth-monitor-080.png)
+
+This is a real TV capture of an original validation window running on the PC's separate **Virtual-NeonDeck-TV** display. The three physical PC displays kept their own positions and modes. Earlier private TV captures showed the window's counter advancing from Frame 12 to Frame 18; this later capture uses a full-screen version so no owner desktop files or wallpaper appear. The test window was then closed, leaving the extra desktop available for ordinary PC windows.
+
+The dedicated Sunshine profile was paired and launched directly from NeonDeck. PC mouse, keyboard and controller input stay local. The test verifies live picture; it is not an audio or physical latency benchmark. [PC setup, controls and validation](WIRELESS-DISPLAY.md).
 
 ## Wireless display - 0.7.0
 
@@ -100,6 +108,8 @@ Browse **All, Games, Media, Tools** and **Installed** with the remote or pointer
 The test TV has ten videos per holiday playlist. These are owner-downloaded examples, not bundled content. Christmas dates, Orthodox Easter timing, New Year, Halloween and timezone settings control when playlists run.
 
 ## Screenshot credits
+
+The 0.8.0 display validation card is original NeonDeck test artwork running on the PC and transmitted to the TV.
 
 The blurred wallpaper in the 0.7.0 menu is **[Miku New Year Snowy, via MoeWalls](https://moewalls.com/anime/miku-new-year-snowy-live-wallpaper/)**.
 

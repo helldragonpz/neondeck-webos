@@ -16,12 +16,12 @@ A console-style Home screen for rooted LG TVs, built on [CleanYourTV](https://gi
 - Glass menu surfaces, a Wallpaper Studio with large thumbnails, side previews and card-based storage controls. [Glass menus and local app launch checks](docs/GLASS-AND-APP-LAUNCH.md).
 - Kinetic and Minimal TV artwork families, six new effects that animate the actual symbol parts, adjustable motion speed and amount, and remote response controls. See [Icons, motion and remote response](docs/MOTION-AND-REMOTE.md).
 - One themed shop for the official webOS Homebrew catalogue: browse, install, update, open and remove apps. Commercial streaming apps still require their normal installation and accounts.
-- A Wireless display menu for PC screen/audio streaming with Moonlight and Sunshine on Windows and supported Linux PCs. [Connection guide](docs/WIRELESS-DISPLAY.md).
+- A Wireless display menu and KDE Wayland host helper for using the TV as a separate PC monitor through Moonlight and Sunshine. [Connection guide](docs/WIRELESS-DISPLAY.md).
 - Per-TV credentials, local-only helper services, preserved input labels and saved preferences, installation backup and rollback.
 
 The [startup fix](docs/STARTUP.md) that suppresses LG's automatic Home screen and opens NeonDeck once the replacement is ready, with standby/wake handling and a saved setting for recovery. A cold boot can show the last input while Homebrew starts.
 
-**Installable release v0.7.0. Tested on LG 55UR73003LA, firmware 33.31.75, webOS 25.** Other models need the checks in [Compatibility](docs/COMPATIBILITY.md). Root access, an aarch64 kernel, Node 16.20+ and the reviewed CleanYourTV frontend are required. Developer Mode alone cannot replace Home. This release cannot promise support for every LG TV.
+**Installable release v0.8.0. Tested on LG 55UR73003LA, firmware 33.31.75, webOS 25.** Other models need the checks in [Compatibility](docs/COMPATIBILITY.md). Root access, an aarch64 kernel, Node 16.20+ and the reviewed CleanYourTV frontend are required. Developer Mode alone cannot replace Home. This release cannot promise support for every LG TV.
 
 For installation using the remote, follow [TV-only setup and USB repair](docs/TV-SETUP.md). Get the setup IPK and USB ZIP from [Releases](https://github.com/helldragonpz/neondeck-webos/releases/latest). The USB route needs the setup app already installed; stock LG media apps cannot run it.
 
@@ -65,3 +65,5 @@ Version 0.5.0 adds two complete 25-symbol artwork families, six new animations o
 Version 0.6.0 adds glass menu materials, a landscape wallpaper gallery, card-based storage controls and a reversible local fix for LG's general-terms app launch gate on the reviewed model and firmware. Agreement choices remain unchanged. The local fix checks again after app updates while Home is foreground. See [details and controls](docs/GLASS-AND-APP-LAUNCH.md).
 
 Version 0.7.0 adds Wireless display to the toolbar, original connection artwork and a remote-friendly pairing/quality guide. It opens the native Moonlight client or offers its existing verified-package installation flow. PC-side Sunshine setup and PIN pairing are required.
+
+Version 0.8.0 adds a real extended-desktop setup for KDE Wayland: a separate virtual TV output, preserved physical monitors, a dedicated Sunshine profile with PC input kept local, and PC shortcuts to turn the display on or off. Host sources and setup are included in the USB bundle. The test TV was paired and verified showing the independent fourth screen with advancing live picture. New installations use their own PIN pairing.

@@ -20,8 +20,19 @@ jobs:
       - run: node tests/startup.cjs
       - run: node tests/remote.cjs
       - run: node tests/app-launch-policy.cjs
+      - run: node tests/display-target.cjs
       - run: python3 -m unittest discover -s tests -p 'installer.py'
       - run: python3 -m unittest discover -s tests -p 'release.py'
+      - run: python3 -m unittest discover -s tests -p 'virtual_monitor.py'
+      - name: Compile KDE virtual output client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libwayland-dev
+          mkdir -p /tmp/neondeck-monitor-build
+          wayland-scanner client-header host/kde/protocols/zkde-screencast-unstable-v1.xml /tmp/neondeck-monitor-build/screencast-client.h
+          wayland-scanner private-code host/kde/protocols/zkde-screencast-unstable-v1.xml /tmp/neondeck-monitor-build/protocol.c
+          gcc -O2 -Wall -Wextra -I/tmp/neondeck-monitor-build host/kde/virtual-output.c /tmp/neondeck-monitor-build/protocol.c -lwayland-client -o /tmp/neondeck-monitor-build/client
+          python3 -c 'import subprocess; assert subprocess.run(["/tmp/neondeck-monitor-build/client", "TV", "99999", "1080"]).returncode == 2'
       - run: python3 build.py
       - run: python3 tools/audit_public.py
       - run: node tools/preview.mjs --test

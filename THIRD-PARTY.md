@@ -29,3 +29,7 @@ CleanFrame was a visual reference supplied during design. No CleanFrame source o
 `frontend/icon-packs.json` retains both imported icon projects' complete MIT notices, source revisions and original file checksums. The notices and selected SVGs are embedded in the built HTML, so the TV requires no icon CDN or font download. `tools/vendor_icons.py` reproduces the subset and normalises SVG path spacing without changing geometry. The castle glyph is an alternative for the Disney+ shortcut, not its official logo.
 
 The separately downloadable setup IPK bundles the reviewed MIT-licensed CleanYourTV Manager package and retains its licence. It fetches FFmpeg directly from its producer on the TV; the release does not redistribute that converter binary.
+
+## KDE virtual monitor protocol
+
+`host/kde/protocols/zkde-screencast-unstable-v1.xml` is from KDE's [plasma-wayland-protocols](https://invent.kde.org/libraries/plasma-wayland-protocols), copyright 2020–2021 Aleix Pol Gonzalez, licensed LGPL-2.1-or-later. The original notice and full licence are included alongside it. The installer uses `wayland-scanner` to generate client code locally. This protocol file is not relicensed under NeonDeck's MIT licence. The local display helper and supervisor are NeonDeck code.

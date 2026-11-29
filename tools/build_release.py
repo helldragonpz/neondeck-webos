@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse,gzip,hashlib,io,json,sys,tarfile,urllib.request,zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from build import ROOT,build
-VERSION='0.7.0'
+VERSION='0.8.0'
 BASELINE_SHA='0202b7fda9ec257e5131f8a9d888f590127f82474c789ce0a705ba2a3cd787e5'
 URL='https://github.com/helldragonpz/neondeck-webos/releases/download/v'+VERSION+'/'
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -40,6 +40,8 @@ def main():
  readme=(ROOT/'docs/TV-SETUP.md').read_text().replace('NeonDeck-0.2.0-USB.zip','NeonDeck-'+VERSION+'-USB.zip');(out/'TV-SETUP.md').write_text(readme)
  with zipfile.ZipFile(out/('NeonDeck-'+VERSION+'-USB.zip'),'w',zipfile.ZIP_DEFLATED) as z:
   for name,data in [('NeonDeck/payload.tar',payload),('NeonDeck/release.json',release),('NeonDeck/README.md',b'# NeonDeck USB bundle\n\nOpen docs/TV-SETUP.md for the illustrated guide. The NeonDeck Setup app must already be installed on the rooted TV.\n'),('NeonDeck/'+filename,package),('NeonDeck/LICENSE',app['LICENSE']),('NeonDeck/THIRD-PARTY.md',(ROOT/'THIRD-PARTY.md').read_bytes())]:z.writestr(name,data)
+  for f in (ROOT/'host').rglob('*'):
+   if f.is_file() and '__pycache__' not in f.parts and f.suffix!='.pyc':z.writestr('NeonDeck/host/'+str(f.relative_to(ROOT/'host')),f.read_bytes())
   for f in (ROOT/'docs').rglob('*'):
    if f.is_file():z.writestr('NeonDeck/docs/'+str(f.relative_to(ROOT/'docs')),f.read_bytes())
  (out/'SHA256SUMS').write_text(''.join(sha(f.read_bytes())+'  '+f.name+'\n' for f in sorted(out.iterdir()) if f.is_file() and f.name!='SHA256SUMS'))

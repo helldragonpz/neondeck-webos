@@ -21,6 +21,7 @@ const server=http.createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://127.0.0.1');
   if(req.method==='GET'&&u.pathname==='/startup/status')return json(res,200,startup.status());
+  if(req.method==='POST'&&u.pathname==='/apps/display-launch')return json(res,200,await displayTarget.launch());
   if(req.method==='GET'&&u.pathname==='/apps/launch-privacy')return json(res,200,launchPolicy.status());
   if(req.method==='POST'&&u.pathname==='/apps/launch-privacy')return json(res,200,await launchPolicy.setEnabled((await body(req)).enabled));
   if(req.method==='POST'&&u.pathname==='/apps/prepare-launch')return json(res,200,await launchPolicy.prepare((await body(req)).id));
@@ -36,6 +37,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const startup=require('./startup_home').start({luna,extract});
 const launchPolicy=require('./app_launch_policy').create({luna});launchPolicy.start();
+const displayTarget=require('./display_target').create({luna});
 server.on('close',()=>{startup.stop();launchPolicy.stop();});
 server.requestTimeout=10000;server.listen(Number(process.env.TANADOS_MANAGEMENT_PORT||8774),'127.0.0.1',()=>console.log('Local app management ready'));
 return server;
