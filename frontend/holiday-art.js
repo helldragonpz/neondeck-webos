@@ -88,6 +88,7 @@
     return '';
   }
   function icon(kind,name,label){var p=palettes[kind];if(!p)return '';var art=name==='ps4'||name==='ps5'?controller(kind,p,name==='ps5'):name==='tvbox'?television(kind,p):navigation(kind,p,name)||media(kind,p,name,label);
+    if(window.NEONDECK_MOTION_ART)art=NEONDECK_MOTION_ART.parts(art);
     return '<svg class="nd-icon-art nd-holiday-art" data-holiday-pack="'+kind+'" data-holiday-subject="'+name+'" viewBox="0 0 96 96" fill="none" aria-hidden="true">'+art+'</svg>';
   }
   window.NEONDECK_HOLIDAY_ART={icon:icon,supports:function(name){return ['ps4','ps5','tvbox','youtube','netflix','prime','disney','jellyfin','app','shop','grid','inputs','hdmi','settings','edit','photo','clock','play','tv','devtv','home','trash'].indexOf(name)>=0;}};

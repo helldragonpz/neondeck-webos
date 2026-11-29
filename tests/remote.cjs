@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('assert/strict'),{create}=require('../frontend/remote-policy');
+let g=create(()=>65);
+assert(g.down(13,false,0));g.up(13);assert(g.down(13,false,35),'separate rapid taps do not wait 1.5 seconds');
+assert(!g.down(13,false,535),'native initial hold repeat without repeat flag is suppressed');
+assert(!g.down(13,true,2500),'an explicit held repeat cannot activate another menu');
+assert(!g.down(13,false,2600),'unflagged continuing hold is suppressed');
+g.up(13);assert(g.down(13,false,2620),'release immediately rearms OK');
+assert(g.down(37,false,2630),'different buttons do not inherit an OK delay');
+assert(!g.down(37,true,2640),'held arrow burst is paced');assert(g.down(37,true,2700));
+g.up(37);assert(g.down(37,false,2710),'new arrow tap is immediate');
+g.clear();assert(g.down(13,false,0));assert(g.down(13,false,1000),'recover a missing keyup after a quiet gap');
+g=create(()=>140);assert(g.down(40,false,0));assert(!g.down(40,true,90));assert(g.down(40,true,145));
+console.log('Remote: rapid taps, native unflagged holds, repeat pacing, release and lost-keyup recovery passed');

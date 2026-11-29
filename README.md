@@ -2,7 +2,7 @@
 
 A console-style Home screen for rooted LG TVs, built on [CleanYourTV](https://github.com/lasharor/cleanyourtv-WebOS). Matching icons, real video wallpapers, seasonal playlists and a Homebrew app shop run on the TV. Your computer can be switched off after installation.
 
-![NeonDeck running on the LG test TV](docs/images/tv/home.png)
+![NeonDeck running on the LG test TV](docs/images/tv/motion-home-050.png)
 
 *Actual display capture from the LG 55UR73003LA test TV. [See the real-TV gallery and wallpaper credits](docs/SHOWCASE.md).*
 
@@ -11,14 +11,15 @@ A console-style Home screen for rooted LG TVs, built on [CleanYourTV](https://gi
 - Wallpaper deletion, preview-cache cleanup, app removal and warnings based on actual free TV storage.
 - Multiple wallpapers per holiday, configurable Christmas dates and Bulgarian Orthodox Easter timing. New Year and Halloween are optional. Automation starts off.
 - Four complete holiday icon sets replace the console, app and navigation artwork: Christmas, Easter, New Year and Halloween. Choose Automatic, Off or a holiday to use immediately.
-- Auto Theme matches Home icon colours to the selected wallpaper locally, with a saved manual override. Twelve icon styles, five focus animation choices, sizes, outlines, corners, dock opacity, clock size, image fit and dimming.
+- Auto Theme matches Home icon colours to the selected wallpaper locally, with a saved manual override. Twelve icon styles, eleven focus animation choices, sizes, outlines, corners, dock opacity, clock size, image fit and dimming.
 - A visual Theme Studio and card-based App Shop with category tabs and remote navigation.
+- Kinetic and Minimal TV artwork families, six new effects that animate the actual symbol parts, adjustable motion speed and amount, and remote response controls. See [Icons, motion and remote response](docs/MOTION-AND-REMOTE.md).
 - One themed shop for the official webOS Homebrew catalogue: browse, install, update, open and remove apps. Commercial streaming apps still require their normal installation and accounts.
 - Per-TV credentials, local-only helper services, preserved input labels and saved preferences, installation backup and rollback.
 
-The current source also includes a [startup fix](docs/STARTUP.md) that suppresses LG's automatic Home screen and opens NeonDeck once the replacement is ready, with standby/wake handling and a saved setting for recovery. A cold boot can show the last input while Homebrew starts.
+The [startup fix](docs/STARTUP.md) that suppresses LG's automatic Home screen and opens NeonDeck once the replacement is ready, with standby/wake handling and a saved setting for recovery. A cold boot can show the last input while Homebrew starts.
 
-**Installable release v0.4.0. Tested on LG 55UR73003LA, firmware 33.31.75, webOS 25.** Other models need the checks in [Compatibility](docs/COMPATIBILITY.md). Root access, an aarch64 kernel, Node 16.20+ and the reviewed CleanYourTV frontend are required. Developer Mode alone cannot replace Home. This release cannot promise support for every LG TV.
+**Installable release v0.5.0. Tested on LG 55UR73003LA, firmware 33.31.75, webOS 25.** Other models need the checks in [Compatibility](docs/COMPATIBILITY.md). Root access, an aarch64 kernel, Node 16.20+ and the reviewed CleanYourTV frontend are required. Developer Mode alone cannot replace Home. This release cannot promise support for every LG TV.
 
 For installation using the remote, follow [TV-only setup and USB repair](docs/TV-SETUP.md). Get the setup IPK and USB ZIP from [Releases](https://github.com/helldragonpz/neondeck-webos/releases/latest). The USB route needs the setup app already installed; stock LG media apps cannot run it.
 
@@ -56,3 +57,5 @@ Version 0.3.0 introduces Auto Theme, a local wallpaper-colour matcher with a sav
 Version 0.3.1 adds distinct pixel, filled and duotone artwork alongside the original line icons, and introduces Sticker, Metal and Hologram materials. All twelve styles have three-icon previews on one screen. Dock and Apps grid rendering now share the same style rules, including circular Orbit frames.
 
 Version 0.4.0 adds four original holiday icon sets with locally rendered SVG artwork and saved appearance controls. The documentation gallery now includes actual-TV display captures.
+
+Version 0.5.0 adds two complete 25-symbol artwork families, six new animations of actual symbol parts, a visual motion library, speed/amount controls, immediate Home/menu input handling, navigation wrapping and response diagnostics. Rapid card focus coalesces preview work to one frame. The earlier startup fix is included; native-app and physical remote latency remain separate owner checks.

@@ -1,6 +1,19 @@
 # NeonDeck on a real LG TV
 
-These are unedited 1920×1080 display captures from an LG **55UR73003LA**, firmware **33.31.75**, webOS 25, running NeonDeck **0.4.0** on 27 November 2026. They show the personalised test TV. Other owners choose their own apps, inputs and wallpapers; the installer starts with an empty wallpaper library.
+These are unedited 1920×1080 display captures from an LG **55UR73003LA**, firmware **33.31.75**, webOS 25. The gallery includes NeonDeck **0.5.0** on 29 November and **0.4.0** on 27 November 2026. They show the personalised test TV. Other owners choose their own apps, inputs and wallpapers; the installer starts with an empty wallpaper library.
+
+## Kinetic artwork and motion library - 0.5.0
+
+![Kinetic artwork on the real TV](images/tv/motion-home-050.png)
+
+The Kinetic symbols share the owner's saved Glass finish and wallpaper-derived colours. PS4, PS5 and TV Box retain their HDMI shortcuts. This Home capture was taken after selecting Spring motion. The background is a frame of the owner's playing Midnight Gothic Cathedral video.
+
+![Motion library on the real TV](images/tv/motion-library-050.png)
+
+Spring is focused for preview here; the previous Lift choice still has its check mark until OK applies the new choice. Animation speed, amount, remote navigation and two complete everyday artwork families are available from the appearance menus. [Controls and design references](MOTION-AND-REMOTE.md).
+
+The remaining captures show version 0.4.0.
+
 
 ## Home
 
@@ -68,6 +81,6 @@ The test TV has ten videos per holiday playlist. These are owner-downloaded exam
 
 ## Screenshot credits
 
-The optional background shown in these interface captures is **[Gamer Eye · Purple Neon, via MoeWalls](https://moewalls.com/anime/gamer-eye-purple-neon-live-wallpaper/)**. Background artwork and app logos remain their respective owners' work and are not relicensed under NeonDeck's MIT licence. The wallpaper video and standalone artwork are not distributed with this project. App Shop imagery comes from the [official Homebrew catalogue](https://repo.webosbrew.org/); see [third-party credits](../THIRD-PARTY.md).
+The 0.5.0 captures use **[Midnight Gothic Cathedral, via MoeWalls](https://moewalls.com/fantasy/midnight-gothic-cathedral-live-wallpaper/)**. The 0.4.0 captures use **[Gamer Eye · Purple Neon, via MoeWalls](https://moewalls.com/anime/gamer-eye-purple-neon-live-wallpaper/)**. Background artwork and app logos remain their respective owners' work and are not relicensed under NeonDeck's MIT licence. The wallpaper video and standalone artwork are not distributed with this project. App Shop imagery comes from the [official Homebrew catalogue](https://repo.webosbrew.org/); see [third-party credits](../THIRD-PARTY.md).
 
 Screenshots under `images/tv/` are real-TV captures. Other images labelled illustrations or browser previews remain separate examples. The captures were reviewed for network addresses, credentials and account information before publication.

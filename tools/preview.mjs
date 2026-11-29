@@ -54,6 +54,7 @@ try{
  const pick=async label=>{const ok=await evaluate('(()=>{const m=stack[stack.length-1];let i=m.items.findIndex(x=>x.label==='+JSON.stringify(label)+');if(i<0&&m.tabs){for(let t=0;t<m.tabs.length;t++){const items=m.tabs[t].build();if(items.some(x=>x.label==='+JSON.stringify(label)+')){menuTab(m,t);i=m.items.findIndex(x=>x.label==='+JSON.stringify(label)+');break;}}}if(i<0)return false;m.idx=i;m.ndZone="cards";drawMenu();pickMenu();return true;})()');if(!ok)throw Error('Missing '+label);await sleep(400);};
  const shot=async name=>{await sleep(500);await evaluate('document.getElementById("toast").style.display="none";0');const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.result.data,'base64'));console.log('Created '+name+'.png');};
  await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:'http://127.0.0.1:8765/home.html'});await sleep(1800);
+ if(!process.argv.includes('--motion-only')){
  await evaluate('closeMenus();setFocus(1,0);0');await shot('home');
  await evaluate('act({_o:{action:"customize"}});0');await shot('appearance');
  if(process.argv.includes('--test')){
@@ -80,6 +81,7 @@ try{
  await verify('Auto Theme follows the selected wallpaper','TANADOS_UI.autoTheme && TANADOS_UI.paletteSource==="winter-example" && TANADOS_UI.activeAccent!==_oldAccent');
  await evaluate('act({_o:{action:"customize"}});0');await pick('Icon colour');await pick('Ice');await verify('Manual colour overrides Auto Theme','!TANADOS_UI.autoTheme && TANADOS_UI.activeAccent==="#a1e8ff"');
  await pick('Auto Theme');await pick('Match wallpaper');await evaluate('closeMenus();act({_o:{action:"customize"}});0');await pick('Icon style');
+ await evaluate('NEONDECK_MOTION.setArtwork("adaptive");0');
  await verify('Twelve styles show three real icon samples each','document.querySelectorAll(".nd-card").length===12 && document.querySelectorAll(".nd-card .nd-icon-example").length===36');
  await verify('All style cards fit one page','stack[stack.length-1].ndSize===12 && document.querySelector(".nd-card-grid").getBoundingClientRect().bottom<1000');
  await verify('Style samples include pixel, filled, duotone and line artwork','new Set(Array.from(document.querySelectorAll(".nd-card svg.nd-icon-art")).map(n=>n.getAttribute("data-art-family"))).size===4');
@@ -125,6 +127,46 @@ try{
   console.log('PASS clock style and persistence');
   await evaluate('closeMenus();act({_o:{action:"tanados-wallpapers"}});0');await pick('Download status / retry');if(!await evaluate('stack[stack.length-1].items.some(x=>x.label==="Retry download")'))throw Error('Error retry control missing '+JSON.stringify(await evaluate('({menus:stack.map(m=>({title:m.title,status:m.status,items:m.items.map(x=>x.label)})),toast:document.getElementById("toast").textContent})')));await pick('Retry download');await sleep(1000);let state=await(await fetch('http://127.0.0.1:8765/test/download-state')).json();if(state.downloadCalls!==1||state.lastDownloadQuality!==2160)throw Error('Retry changed the selected quality');await fetch('http://127.0.0.1:8765/test/reset-download-error');await evaluate('closeMenus();act({_o:{action:"tanados-wallpapers"}});0');await pick('Download status / retry');await pick('Try HD 720p');await sleep(1000);state=await(await fetch('http://127.0.0.1:8765/test/download-state')).json();if(state.downloadCalls!==2||state.lastDownloadQuality!==720)throw Error('Lower quality retry failed');console.log('PASS retained download errors, same-quality retry and 720p fallback');
 
+ }
+ }
+ if(process.argv.includes('--test')){
+  // Exercise actual DOM key events, complete new artwork and motion, not only direct menu calls.
+  await evaluate('closeMenus();NEONDECK_HOLIDAYS.setMode("off");NEONDECK_MOTION.setArtwork("kinetic");0');await sleep(80);
+  const check=async(name,expr)=>{if(!await evaluate(expr))throw Error('FAIL '+name+' '+JSON.stringify(await evaluate('({dock:document.querySelectorAll("#dock .nd-motion-art").length,bar:document.querySelectorAll("#bar .nd-motion-art").length,icons:Array.from(document.querySelectorAll("#bar .pill")).map(n=>n._o)})')));console.log('PASS '+name);};
+  await check('Both new families provide complete distinct artwork for every symbol','NEONDECK_MOTION_ART.names.length>=24 && NEONDECK_MOTION_ART.names.every(n=>NEONDECK_MOTION_ART.icon("mono-tv",n)!==NEONDECK_MOTION_ART.icon("kinetic",n))');
+  await check('Kinetic replaces real Home and navigation artwork without console badges','document.querySelectorAll("#dock .nd-motion-art").length===8 && document.querySelectorAll("#bar .nd-motion-art").length===6 && !document.querySelector("#dock .nd-console-number")');
+  await evaluate('window._allParts=NEONDECK_MOTION_ART.names.flatMap(n=>["mono-tv","kinetic"].map(p=>{var h=document.createElement("div");h.style.cssText="position:absolute;width:64px;height:64px";h.innerHTML=NEONDECK_MOTION_ART.icon(p,n);document.body.appendChild(h);var b=h.firstChild.getBBox(),ok=b.width>0&&b.height>0&&b.x>=-3&&b.y>=-3&&b.x+b.width<=68&&b.y+b.height<=68;h.remove();return ok;}));0');
+  await check('New symbols have finite visible geometry inside the icon viewport','_allParts.every(Boolean)');
+  await evaluate('NEONDECK_MOTION.put("iconAnimation","cascade");setFocus(1,0);0');await sleep(30);
+  await check('Cascade animates actual SVG parts and has staggered timing','Array.from(document.querySelectorAll("#dock .tile.f .nd-part")).some(p=>getComputedStyle(p).animationName==="nd-symbol-arrive") && getComputedStyle(document.querySelector("#dock .tile.f .nd-action")).animationDelay!=="0s"');
+  await evaluate('window._animNames=NEONDECK_MOTION.profiles.slice(0,6).map(p=>{NEONDECK_MOTION.put("iconAnimation",p[0]);return getComputedStyle(document.querySelector("#dock .tile.f .nd-part")).animationName;});0');
+  await check('Six new motion profiles produce distinct animation types','new Set(_animNames).size===6');
+  await evaluate('NEONDECK_MOTION.put("motion","off");0');await check('Motion Off stops internal symbol effects','getComputedStyle(document.querySelector("#dock .tile.f .nd-part")).animationName==="none"');
+  await evaluate('NEONDECK_MOTION.put("motion","subtle");NEONDECK_MOTION.put("iconAnimation","spring");window._key=function(k,type,repeat){document.dispatchEvent(new KeyboardEvent(type||"keydown",{keyCode:k,which:k,bubbles:true,cancelable:true,repeat:!!repeat}));};NEONDECK_EXPERIENCE.put("wrapNavigation","on");setFocus(1,0);_key(37);_key(37,"keyup");0');
+  await check('Real key event wraps directly from first to last dock icon','r===1 && c===rows[1].length-1');
+  await evaluate('window._navStart=performance.now();for(var i=0;i<60;i++){_key(i%2?37:39);_key(i%2?37:39,"keyup");}window._navMs=performance.now()-_navStart;0');
+  console.log('60 actual DOM arrow events ms:',await evaluate('_navMs'));
+  await evaluate('window._taps=0;openMenu("Input tap test",[{label:"Count",stay:true,fn:function(){_taps++;}}]);_key(13);_key(13,"keyup");_key(13);_key(13,"keyup");0');
+  await check('Rapid keydown/keyup OK taps both activate without the old guard','_taps===2');
+  await evaluate('_key(13);_key(13,"keydown",true);_key(13,"keydown",true);_key(13,"keyup");0');
+  await check('Holding OK cannot repeatedly activate menu actions','_taps===3');
+  await evaluate('window._hold=0;window._tap=0;openMenu("Hold test",[{label:"Hold or tap",stay:true,fn:function(){_tap++;},hold:function(){_hold++;}}]);_key(13);0');await sleep(700);await evaluate('_key(13,"keyup");0');
+  await check('Hold actions still work and do not also fire tap actions','_hold===1 && _tap===0');
+  await evaluate('closeMenus();NEONDECK_MOTION.animations();window._heroCount=TANADOS_UI.heroRenders;for(var i=0;i<61;i++)menuKey(i%2?37:39);0');await sleep(50);
+  await check('Rapid card navigation coalesces expensive preview work to one frame','TANADOS_UI.heroRenders<=_heroCount+1 && document.querySelector(".nd-hero-title").textContent===stack[stack.length-1].items[stack[stack.length-1].idx].label');
+  await evaluate('closeMenus();NEONDECK_MOTION.artworkMenu();0');await shot('motion-artwork');
+  await check('Artwork selector is a visual card surface','document.querySelectorAll(".nd-card").length===3 && document.querySelectorAll(".nd-artwork-trio svg").length===9');
+  await evaluate('closeMenus();NEONDECK_MOTION.animations();0');await shot('motion-library');
+  await check('Motion library has live card previews','document.querySelectorAll("[data-demo-animation]").length>=9');
+  await evaluate('closeMenus();NEONDECK_MOTION.setArtwork("mono-tv");0');await send('Page.reload');await sleep(750);
+  await check('Artwork and motion preferences survive reload','NEONDECK_MOTION.selected()==="mono-tv" && TANADOS_UI.motionProfile==="spring"');
+  await evaluate('NEONDECK_MOTION.setArtwork("kinetic");0');
+  await evaluate('NEONDECK_EXPERIENCE.motionMenu();0');
+  await check('Theme controls use the selected animated symbol family','!!document.querySelector(".nd-card .nd-motion-art")');
+  await evaluate('closeMenus();act({_o:{action:"tanados-shop"}});0');await sleep(250);
+  await check('App Shop buttons animate when focused','getComputedStyle(document.querySelector(".nd-card.f .store-icon")).animationName==="nd-app-focus"');
+  await evaluate('NEONDECK_MOTION.put("motion","off");0');await check('Off also stops App Shop button effects','getComputedStyle(document.querySelector(".nd-card.f .store-icon")).animationName==="none"');
+  await evaluate('NEONDECK_MOTION.put("motion","subtle");closeMenus();0');
   await send('Page.navigate',{url:'http://127.0.0.1:8765/setup.html'});await sleep(350);if(!await evaluate('!document.getElementById("install").disabled'))throw Error('Setup app preflight failed');await evaluate('document.getElementById("quality").value="2160";document.getElementById("install").click();0');await sleep(100);if(!await evaluate('_setupCommand.indexOf("install 2160")>0'))throw Error('Setup did not request 4K installation');await sleep(2200);await evaluate('document.getElementById("usb").click();0');await sleep(100);if(!await evaluate('_setupCommand.indexOf("usb 2160 0")>0'))throw Error('USB button did not select the validated bundle');console.log('PASS setup app quality, remote actions and USB selection');
  }
 }finally{if(ws)ws.close();server.close();/* Only the isolated preview browser's process group. */try{process.kill(-chrome.pid,'SIGTERM');}catch(_){chrome.kill();}await sleep(250);try{process.kill(-chrome.pid,'SIGKILL');}catch(_){}if(chrome.exitCode===null)await Promise.race([new Promise(r=>chrome.once('exit',r)),sleep(2000)]);try{fs.rmSync(userDir,{recursive:true,force:true,maxRetries:10,retryDelay:100});}catch(e){if(e.code!=='ENOTEMPTY')throw e;console.warn('Preview passed; temporary browser files will be cleared by the operating system.');}}

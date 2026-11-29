@@ -1,0 +1,58 @@
+/* No animated blur or global perpetual effects; only selected symbols move. */
+:root {--nd-motion-ms:160ms;--nd-motion-size:1;--nd-symbol-rise:4px;--nd-symbol-small:.88;--nd-symbol-pop:1.06;--nd-symbol-turn:-38deg;}
+.nd-part {transform-box:fill-box;transform-origin:center;}
+.nd-motion-art[data-art-family="kinetic"] .nd-detail {color:var(--personal-secondary);}
+.nd-motion-art[data-art-family="kinetic"][data-symbol="settings"] .nd-action {fill:var(--personal-panel);stroke:var(--personal-panel);}
+.nd-motion-art[data-art-family="kinetic"][data-symbol="trash"] .nd-action {stroke:var(--personal-panel);}
+.nd-motion-art[data-art-family="kinetic"][data-symbol="photo"] .nd-detail {fill:var(--personal-panel);stroke:none;}
+[data-theme="neon"] .tile.f .tanados-icon {will-change:transform;}
+[data-theme="neon"] #dock .tile.f {background:rgba(var(--personal-accent-rgb),.08) !important;}
+[data-theme="neon"] #bar .pill {transition:transform var(--nd-motion-ms) cubic-bezier(.2,.8,.2,1);}
+.nd-pressed .tanados-icon,.nd-pressed.nd-card .nd-card-art,.nd-pressed.pill svg {opacity:.7;}
+@keyframes nd-symbol-spring {0%{transform:translateY(var(--nd-symbol-rise)) scale(var(--nd-symbol-small));}55%{transform:translateY(calc(var(--nd-symbol-rise) * -.5)) scale(var(--nd-symbol-pop));}100%{transform:none;}}
+@keyframes nd-symbol-trace {0%{stroke-dasharray:140;stroke-dashoffset:140;fill-opacity:0;opacity:.7;}100%{stroke-dasharray:140;stroke-dashoffset:0;fill-opacity:1;opacity:1;}}
+@keyframes nd-symbol-arrive {0%{opacity:.12;transform:translateY(calc(var(--nd-symbol-rise) * 1.8)) scale(var(--nd-symbol-small));}100%{opacity:1;transform:none;}}
+@keyframes nd-symbol-flip {0%{transform:scaleX(.15) rotate(-8deg);}65%{transform:scaleX(1.05) rotate(1deg);}100%{transform:none;}}
+@keyframes nd-symbol-orbit {0%{transform:rotate(var(--nd-symbol-turn)) scale(var(--nd-symbol-small));}100%{transform:none;}}
+@keyframes nd-symbol-snap {0%{transform:scale(var(--nd-symbol-small));}65%{transform:scale(1.04);}100%{transform:none;}}
+[data-icon-animation="spring"] .tile.f .nd-part,[data-icon-animation="spring"] .pill.f .nd-part,.nd-card.f [data-demo-animation="spring"] .nd-part {animation:nd-symbol-spring calc(var(--nd-motion-ms) * 1.8) cubic-bezier(.2,.8,.2,1) both;}
+[data-icon-animation="trace"] .tile.f .nd-part,[data-icon-animation="trace"] .pill.f .nd-part,.nd-card.f [data-demo-animation="trace"] .nd-part {animation:nd-symbol-trace calc(var(--nd-motion-ms) * 2.4) ease-out both;}
+[data-icon-animation="cascade"] .tile.f .nd-part,[data-icon-animation="cascade"] .pill.f .nd-part,.nd-card.f [data-demo-animation="cascade"] .nd-part {animation:nd-symbol-arrive calc(var(--nd-motion-ms) * 1.5) ease-out both;}
+[data-icon-animation="flip"] .tile.f .nd-part,[data-icon-animation="flip"] .pill.f .nd-part,.nd-card.f [data-demo-animation="flip"] .nd-part {animation:nd-symbol-flip calc(var(--nd-motion-ms) * 1.8) ease-out both;}
+[data-icon-animation="orbit"] .tile.f .nd-part,[data-icon-animation="orbit"] .pill.f .nd-part,.nd-card.f [data-demo-animation="orbit"] .nd-part {animation:nd-symbol-orbit calc(var(--nd-motion-ms) * 1.8) ease-out both;}
+[data-icon-animation="orbit"] .tile.f .nd-orbit,[data-icon-animation="orbit"] .pill.f .nd-orbit,.nd-card.f [data-demo-animation="orbit"] .nd-orbit {animation-name:nd-symbol-orbit;animation-duration:calc(var(--nd-motion-ms) * 2.5);}
+[data-icon-animation="snap"] .tile.f .nd-part,[data-icon-animation="snap"] .pill.f .nd-part,.nd-card.f [data-demo-animation="snap"] .nd-part {animation:nd-symbol-snap var(--nd-motion-ms) ease-out both;}
+[data-icon-animation="lift"] .tile.f .nd-action,[data-icon-animation="pop"] .tile.f .nd-action,[data-icon-animation="tilt"] .tile.f .nd-action {animation:nd-symbol-spring calc(var(--nd-motion-ms) * 1.8) ease-out;}
+[data-icon-animation="cascade"] .nd-detail,.nd-card.f [data-demo-animation="cascade"] .nd-detail {animation-delay:45ms !important;}
+[data-icon-animation="cascade"] .nd-action,.nd-card.f [data-demo-animation="cascade"] .nd-action {animation-delay:85ms !important;}
+[data-icon-animation="cascade"] .nd-orbit,.nd-card.f [data-demo-animation="cascade"] .nd-orbit {animation-delay:120ms !important;}
+[data-icon-animation="spring"] .tile.f .tanados-icon,[data-icon-animation="cascade"] .tile.f .tanados-icon,[data-icon-animation="trace"] .tile.f .tanados-icon,[data-icon-animation="orbit"] .tile.f .tanados-icon,[data-icon-animation="flip"] .tile.f .tanados-icon {transform:translateY(calc(-5px * var(--nd-motion-size))) scale(1.04);transition:transform var(--nd-motion-ms) cubic-bezier(.2,.85,.2,1);}
+[data-icon-animation="snap"] .tile.f .tanados-icon {transform:translateY(-2px) scale(1.025);transition:transform 75ms ease-out;}
+[data-icon-animation="off"] .nd-part,[data-nd-motion="off"] .nd-part,[data-nd-motion="off"] [data-demo-animation] {animation:none !important;transform:none !important;}
+[data-nd-motion="off"] .tile .tanados-icon {will-change:auto;}
+#ov.nd-surface .nd-artwork-trio {display:flex;gap:9px;align-items:center;}
+#ov.nd-surface .nd-artwork-trio svg {width:72px;height:72px;}
+.nd-artwork-live .nd-motion-art .nd-part {animation:nd-symbol-arrive 380ms ease-out both;}
+[data-nd-motion="off"] .nd-artwork-live .nd-part {animation:none;}
+@media(prefers-reduced-motion:reduce){.nd-part,[data-demo-animation],.tile .tanados-icon {animation:none !important;transition:none !important;transform:none !important;will-change:auto !important;}}
+
+/* The large preview plays the exact selected effect, independently of saved Home motion. */
+.nd-demo-stage[data-demo-animation="spring"] .nd-part {animation:nd-symbol-spring calc(var(--nd-motion-ms) * 1.8) ease-out both;}
+.nd-demo-stage[data-demo-animation="trace"] .nd-part {animation:nd-symbol-trace calc(var(--nd-motion-ms) * 2.4) ease-out both;}
+.nd-demo-stage[data-demo-animation="cascade"] .nd-part {animation:nd-symbol-arrive calc(var(--nd-motion-ms) * 1.5) ease-out both;}
+.nd-demo-stage[data-demo-animation="flip"] .nd-part {animation:nd-symbol-flip calc(var(--nd-motion-ms) * 1.8) ease-out both;}
+.nd-demo-stage[data-demo-animation="orbit"] .nd-part {animation:nd-symbol-orbit calc(var(--nd-motion-ms) * 2.5) ease-out both;}
+.nd-demo-stage[data-demo-animation="snap"] .nd-part {animation:nd-symbol-snap calc(var(--nd-motion-ms) * 1) ease-out both;}
+[data-nd-motion="off"] .nd-demo-stage .nd-part {animation:none !important;}
+
+/* Theme controls and app-shop tiles share the same focus response. */
+[data-icon-animation="spring"] .nd-card.f > .nd-card-art > .nd-glyph .nd-part {animation:nd-symbol-spring calc(var(--nd-motion-ms) * 1.8) ease-out both;}
+[data-icon-animation="trace"] .nd-card.f > .nd-card-art > .nd-glyph .nd-part {animation:nd-symbol-trace calc(var(--nd-motion-ms) * 2.4) ease-out both;}
+[data-icon-animation="cascade"] .nd-card.f > .nd-card-art > .nd-glyph .nd-part {animation:nd-symbol-arrive calc(var(--nd-motion-ms) * 1.5) ease-out both;}
+[data-icon-animation="flip"] .nd-card.f > .nd-card-art > .nd-glyph .nd-part {animation:nd-symbol-flip calc(var(--nd-motion-ms) * 1.8) ease-out both;}
+[data-icon-animation="orbit"] .nd-card.f > .nd-card-art > .nd-glyph .nd-part {animation:nd-symbol-orbit calc(var(--nd-motion-ms) * 2.5) ease-out both;}
+[data-icon-animation="snap"] .nd-card.f > .nd-card-art > .nd-glyph .nd-part {animation:nd-symbol-snap calc(var(--nd-motion-ms) * 1) ease-out both;}
+@keyframes nd-app-focus {from{opacity:.7;transform:translateY(4px) scale(.95);}to{opacity:1;transform:none;}}
+#ov.nd-surface .nd-card.f > .nd-card-art > img {animation:nd-app-focus var(--nd-motion-ms) ease-out;}
+[data-icon-animation="off"] #ov .nd-card-art img,[data-nd-motion="off"] #ov .nd-card-art img {animation:none !important;}
+@media(prefers-reduced-motion:reduce){#ov .nd-card-art img {animation:none !important;transform:none !important;}}
