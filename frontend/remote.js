@@ -36,7 +36,7 @@
  function keyUp(e){var k=e.keyCode||e.which;gate.up(k);if(owns(e)&&[13,37,38,39,40,461,27,8].indexOf(k)>=0)stats.ups++;if(k!==13||!press)return;stop(e);var p=press;cancelPress();if(p.held||p.immediate||!owns(e))return;if(p.menu){if(stack[stack.length-1]===p.menu)pickMenu();}else if(!stack.length&&p.target)act(p.target);}
  document.addEventListener('keydown',keyDown,true);document.addEventListener('keyup',keyUp,true);
  // Genuine pointer travel ends keyboard suppression; tiny/no-motion events do not steal focus.
- document.addEventListener('mousemove',function(e){if(!owns(e)||Date.now()-lastDown<110)return;var x=anchorX<0?lastMX:anchorX,y=anchorY<0?lastMY:anchorY;if(x<0||Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)lastKey=Date.now()-1600;},true);
+ document.addEventListener('mousemove',function(e){if(!owns(e)||Date.now()-lastDown<110)return;var x=anchorX<0?lastMX:anchorX,y=anchorY<0?lastMY:anchorY;if(x<0||y<0){anchorX=e.clientX;anchorY=e.clientY;return;}if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)lastKey=Date.now()-1600;},true);
  function reset(){gate.clear();cancelPress();downEnter=false;swallowUp=false;clearTimeout(downT);}
  window.addEventListener('blur',reset);document.addEventListener('visibilitychange',function(){if(document.hidden)reset();});
  function choices(title,key,values,def){openMenu(title,values.map(function(v){return {label:v[1],sub:E.get(key,def)===v[0]?'Selected':'',stay:true,fn:function(){E.put(key,v[0]);backMenu();}};}));}

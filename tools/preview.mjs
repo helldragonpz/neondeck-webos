@@ -146,6 +146,11 @@ try{
   await check('Real key event wraps directly from first to last dock icon','r===1 && c===rows[1].length-1');
   await evaluate('window._navStart=performance.now();for(var i=0;i<60;i++){_key(i%2?37:39);_key(i%2?37:39,"keyup");}window._navMs=performance.now()-_navStart;0');
   console.log('60 actual DOM arrow events ms:',await evaluate('_navMs'));
+  await evaluate('lastMX=-1;lastMY=-1;_key(39);_key(39,"keyup");window._pointerLock=lastKey;0');await sleep(130);
+  await evaluate('document.dispatchEvent(new MouseEvent("mousemove",{bubbles:true,clientX:100,clientY:100}));0');
+  await check('First cursor position does not steal keyboard focus','lastKey===_pointerLock');
+  await evaluate('document.dispatchEvent(new MouseEvent("mousemove",{bubbles:true,clientX:140,clientY:100}));0');
+  await check('Genuine pointer movement ends keyboard fallback suppression','Date.now()-lastKey>=1500');
   await evaluate('window._taps=0;openMenu("Input tap test",[{label:"Count",stay:true,fn:function(){_taps++;}}]);_key(13);_key(13,"keyup");_key(13);_key(13,"keyup");0');
   await check('Rapid keydown/keyup OK taps both activate without the old guard','_taps===2');
   await evaluate('_key(13);_key(13,"keydown",true);_key(13,"keydown",true);_key(13,"keyup");0');
