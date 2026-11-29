@@ -1,6 +1,12 @@
 # NeonDeck on a real LG TV
 
-These are unedited 1920×1080 display captures from an LG **55UR73003LA**, firmware **33.31.75**, webOS 25. The gallery includes NeonDeck **0.6.0** and **0.5.0** on 29 November and **0.4.0** on 27 November 2026. They show the personalised test TV. Other owners choose their own apps, inputs and wallpapers; the installer starts with an empty wallpaper library.
+These are unedited 1920×1080 display captures from an LG **55UR73003LA**, firmware **33.31.75**, webOS 25. The gallery includes NeonDeck **0.7.0**, **0.6.0** and **0.5.0** on 29 November and **0.4.0** on 27 November 2026. They show the personalised test TV. Other owners choose their own apps, inputs and wallpapers; the installer starts with an empty wallpaper library.
+
+## Wireless display - 0.7.0
+
+![Wireless display on the real TV](images/tv/wireless-display-070.png)
+
+The toolbar opens PC screen, picture/sound guidance and a connection guide. Moonlight is installed on this TV; the PC streams through Sunshine after PIN pairing. This capture shows the menu, not a running PC stream. [Setup and validation scope](WIRELESS-DISPLAY.md).
 
 ## Glass menus and Wallpaper Studio - 0.6.0
 
@@ -94,6 +100,8 @@ Browse **All, Games, Media, Tools** and **Installed** with the remote or pointer
 The test TV has ten videos per holiday playlist. These are owner-downloaded examples, not bundled content. Christmas dates, Orthodox Easter timing, New Year, Halloween and timezone settings control when playlists run.
 
 ## Screenshot credits
+
+The blurred wallpaper in the 0.7.0 menu is **[Miku New Year Snowy, via MoeWalls](https://moewalls.com/anime/miku-new-year-snowy-live-wallpaper/)**.
 
 The 0.6.0 captures show **[Soul Sanguine Blade · Phantom Blade Zero](https://moewalls.com/games/soul-sanguine-blade-phantom-blade-zero-live-wallpaper/)** as the selected scene. The gallery also shows **[Gamer Eye · Purple Neon](https://moewalls.com/anime/gamer-eye-purple-neon-live-wallpaper/)**, **[Midnight Gothic Cathedral](https://moewalls.com/fantasy/midnight-gothic-cathedral-live-wallpaper/)**, **[Christmas Anime Girl Baking](https://moewalls.com/anime/christmas-anime-girl-baking-live-wallpaper/)**, **[Anime Girl · Sakura Spring](https://moewalls.com/anime/anime-girl-sakura-spring-live-wallpaper/)** and **[Cyberpunk Gaming Pixel](https://moewalls.com/pixel-art/cyberpunk-gaming-pixel-live-wallpaper/)**, all via MoeWalls.
 

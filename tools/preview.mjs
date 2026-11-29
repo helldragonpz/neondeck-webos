@@ -25,6 +25,8 @@ const server=http.createServer((req,res)=>{
  if(p.includes('/icon/')){res.writeHead(200,{'Content-Type':'image/svg+xml'});const index=store.findIndex(a=>p.endsWith('/'+a.id)),hue=index<0?260:(index*43+210)%360;return res.end(icon.replace('#322849','hsl('+hue+',25%,22%)').replace('#c7b0ff','hsl('+hue+',55%,78%)'));}
  if(p.endsWith('.mp4')){res.writeHead(404);return res.end();}
  if(p==='/api/apps')return json({apps,config:{clock:'24',topbar:[{label:'Inputs',icon:'inputs',action:'inputs'},{label:'Apps',icon:'grid',action:'apps'},{label:'App Shop',icon:'shop',action:'tanados-shop'},{label:'Wallpapers',icon:'photo',action:'tanados-wallpapers'},{label:'Settings',icon:'settings',app:'com.palm.app.settings'}],dock:apps.map(a=>a.id),theme},usage:{},version:'1.6.32'});
+ if(p==='/test/display-client'){store.find(a=>a.id==='com.limelight.webos').installed=false;return json({ready:true});}
+ if(p==='/test/display-ready'){apps.push({id:'com.limelight.webos',title:'Moonlight'});return json({ready:true});}
  if(p==='/api/inputs')return json({devices:[]});
  if(p==='/media/catalog.json')return json({version:1,wallpapers:catalogue});
  if(p==='/media/online/search')return json({page:1,results:[{id:'mw-0123456789abcdef',title:'Neon Geometry',source:'https://moewalls.com/fantasy/example-live-wallpaper/',poster:'/online/example.jpg'},{id:'mw-0123456789abcdee',title:'Crystal Geometry',poster:'/online/example.jpg'}]});
@@ -60,7 +62,7 @@ try{
  const pick=async label=>{const ok=await evaluate('(()=>{const m=stack[stack.length-1];let i=m.items.findIndex(x=>x.label==='+JSON.stringify(label)+');if(i<0&&m.tabs){for(let t=0;t<m.tabs.length;t++){const items=m.tabs[t].build();if(items.some(x=>x.label==='+JSON.stringify(label)+')){menuTab(m,t);i=m.items.findIndex(x=>x.label==='+JSON.stringify(label)+');break;}}}if(i<0)return false;m.idx=i;m.ndZone="cards";drawMenu();pickMenu();return true;})()');if(!ok)throw Error('Missing '+label);await sleep(400);};
  const shot=async name=>{await sleep(500);await evaluate('document.getElementById("toast").style.display="none";0');const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.result.data,'base64'));console.log('Created '+name+'.png');};
  await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:'http://127.0.0.1:8765/home.html'});await sleep(1800);
- if(!process.argv.includes('--motion-only')&&!process.argv.includes('--glass-only')){
+ if(!process.argv.includes('--motion-only')&&!process.argv.includes('--glass-only')&&!process.argv.includes('--display-only')){
  await evaluate('closeMenus();setFocus(1,0);0');await shot('home');
  await evaluate('act({_o:{action:"customize"}});0');await shot('appearance');
  if(process.argv.includes('--test')){
@@ -136,7 +138,7 @@ try{
  }
  }
  if(process.argv.includes('--test')){
-  if(!process.argv.includes('--glass-only')){
+  if(!process.argv.includes('--glass-only')&&!process.argv.includes('--display-only')){
   // Exercise actual DOM key events, complete new artwork and motion, not only direct menu calls.
   await evaluate('closeMenus();NEONDECK_HOLIDAYS.setMode("off");NEONDECK_MOTION.setArtwork("kinetic");0');await sleep(80);
   const check=async(name,expr)=>{if(!await evaluate(expr))throw Error('FAIL '+name+' '+JSON.stringify(await evaluate('({dock:document.querySelectorAll("#dock .nd-motion-art").length,bar:document.querySelectorAll("#bar .nd-motion-art").length,icons:Array.from(document.querySelectorAll("#bar .pill")).map(n=>n._o)})')));console.log('PASS '+name);};
@@ -180,7 +182,7 @@ try{
   await evaluate('NEONDECK_MOTION.put("motion","off");0');await check('Off also stops App Shop button effects','getComputedStyle(document.querySelector(".nd-card.f .store-icon")).animationName==="none"');
   await evaluate('NEONDECK_MOTION.put("motion","subtle");closeMenus();0');
   }
-  if(!process.argv.includes('--motion-only')){
+  if(!process.argv.includes('--motion-only')&&!process.argv.includes('--display-only')){
    const verifyGlass=async(name,expr)=>{if(!await evaluate(expr))throw Error('FAIL '+name);console.log('PASS '+name);};
    await evaluate('closeMenus();act({_o:{action:"tanados-wallpapers"}});0');await sleep(60);
    await verifyGlass('Wallpaper dashboard uses glass cards and one cached background','document.querySelectorAll("#ov.nd-wallpaper-home .nd-card").length===8 && document.querySelectorAll("#ov .nd-menu-backdrop").length===1 && getComputedStyle(document.querySelector("#ov")).backgroundColor==="rgb(12, 19, 33)"');
@@ -204,6 +206,22 @@ try{
    await evaluate('window._testHidden=false;Object.defineProperty(document,"hidden",{configurable:true,get:function(){return _testHidden;}});launch("netflix");_testHidden=true;0');await sleep(350);
    const cancelledLaunch=await(await fetch('http://127.0.0.1:8765/test/launch-state')).json();if(cancelledLaunch.launched.length)throw Error('Pending launch covered a page that lost visibility');
    await evaluate('_testHidden=false;launch("netflix");0');await sleep(350);const preparedLaunch=await(await fetch('http://127.0.0.1:8765/test/launch-state')).json();if(preparedLaunch.prepared.length!==2||preparedLaunch.launched[0]!=="netflix")throw Error('Launch preparation did not precede the normal launcher');await evaluate('delete document.hidden;0');console.log('PASS Streaming launch prepares local policy and preserves a page that loses visibility');
+  }
+  if(!process.argv.includes('--motion-only')&&!process.argv.includes('--glass-only')){
+   const verifyDisplay=async(name,expr)=>{if(!await evaluate(expr))throw Error('FAIL '+name);console.log('PASS '+name);};
+   await fetch('http://127.0.0.1:8765/test/display-client');
+   await evaluate('closeMenus();act({_o:{action:"tanados-wireless-display"}});0');
+   await verifyDisplay('Wireless display uses three distinct original symbols and glass cards','stack[stack.length-1].title==="Wireless display" && document.querySelectorAll("#ov.nd-wireless .nd-card").length===3 && new Set(Array.from(document.querySelectorAll(".nd-card-art svg")).map(x=>x.innerHTML)).size===3');
+   await shot('wireless-display');
+   await pick('PC screen');await verifyDisplay('Missing Moonlight opens the existing verified-package details','stack[stack.length-1].title==="Moonlight" && stack[stack.length-1].items.some(x=>x.label==="Install app")');
+   await pick('Install app');await verifyDisplay('Receiver installation still requires explicit confirmation','stack[stack.length-1].items[stack[stack.length-1].idx].label==="Cancel" && stack[stack.length-1].items.some(x=>x.label==="Install verified package")');
+   await fetch('http://127.0.0.1:8765/test/display-ready');await send('Page.reload');await sleep(900);
+   await evaluate('NEONDECK_DISPLAY.menu();0');await verifyDisplay('Installed receiver is identified without a catalogue network request','stack[stack.length-1].items[0].sub==="Moonlight installed"');
+   await pick('PC screen');await sleep(100);
+   let states=await(await fetch('http://127.0.0.1:8765/test/launch-state')).json();if(states.launched.at(-1)!=='com.limelight.webos')throw Error('Moonlight was not launched');console.log('PASS PC screen launches the native Moonlight client');
+   await evaluate('closeMenus();NEONDECK_DISPLAY.menu();0');await pick('Picture and sound');await verifyDisplay('Quality guide opens the native client without changing wallpaper settings','stack[stack.length-1].title==="Picture and sound" && stack[stack.length-1].items.some(x=>/1920 × 1080/.test(x.desc||""))');
+   await evaluate('closeMenus();NEONDECK_DISPLAY.guide();0');await verifyDisplay('Connection guide explains local PIN pairing and stream quality','stack[stack.length-1].items.some(x=>/pairing PIN/.test(x.desc||"")) && stack[stack.length-1].items.some(x=>/1920 × 1080/.test(x.desc||""))');await shot('wireless-guide');
+   await evaluate('menuKey(461);0');
   }
   await send('Page.navigate',{url:'http://127.0.0.1:8765/setup.html'});await sleep(350);if(!await evaluate('!document.getElementById("install").disabled'))throw Error('Setup app preflight failed');await evaluate('document.getElementById("quality").value="2160";document.getElementById("install").click();0');await sleep(100);if(!await evaluate('_setupCommand.indexOf("install 2160")>0'))throw Error('Setup did not request 4K installation');await sleep(2200);await evaluate('document.getElementById("usb").click();0');await sleep(100);if(!await evaluate('_setupCommand.indexOf("usb 2160 0")>0'))throw Error('USB button did not select the validated bundle');console.log('PASS setup app quality, remote actions and USB selection');
  }

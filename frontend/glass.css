@@ -36,3 +36,10 @@ html[data-menu-material="glass"] #ov .nd-hero,html[data-menu-material="frosted"]
 html[data-menu-material="solid"] #ov.nd-surface {background:#0d1422;}
 html[data-menu-material="solid"] #ov .nd-menu-backdrop {display:none;filter:none;}
 @media(prefers-reduced-motion:reduce){#ov .nd-card img {animation:none !important;}}
+
+#ov.nd-wireless .nd-card-grid {grid-auto-rows:286px;}
+#ov.nd-wireless .nd-card.row {height:286px !important;}
+#ov.nd-wireless .nd-card-art .nd-glyph {width:105px;height:105px;color:var(--personal-accent);}
+#ov.nd-wireless .nd-connection-art {height:190px;display:flex;align-items:center;justify-content:center;margin-bottom:28px;border-radius:22px;background:radial-gradient(ellipse,rgba(var(--personal-accent-rgb),.17),transparent 70%);}
+#ov.nd-wireless .nd-connection-art svg {width:175px;height:175px;color:var(--personal-accent);}
+#ov.nd-wireless .nd-hero-description {max-height:340px;-webkit-line-clamp:10;}
