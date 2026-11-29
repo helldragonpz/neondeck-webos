@@ -17,6 +17,7 @@ jobs:
       - run: node tests/palette.cjs
       - run: node tests/downloads.cjs
       - run: node tests/setup.cjs
+      - run: node tests/startup.cjs
       - run: python3 -m unittest discover -s tests -p 'installer.py'
       - run: python3 -m unittest discover -s tests -p 'release.py'
       - run: python3 build.py

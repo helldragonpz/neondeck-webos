@@ -20,6 +20,7 @@ const server=http.createServer(async(req,res)=>{
  if(!authorized(req))return json(res,403,{error:'Authentication required'});
  try{
   const u=new URL(req.url,'http://127.0.0.1');
+  if(req.method==='GET'&&u.pathname==='/startup/status')return json(res,200,startup.status());
   if(req.method==='GET'&&u.pathname==='/apps/catalog')return json(res,200,await appStore.list({q:u.searchParams.get('q')||'',category:u.searchParams.get('category')||'',force:u.searchParams.get('refresh')==='1'}));
   if(req.method==='GET'&&u.pathname==='/apps/removable')return json(res,200,{apps:await appStore.removable()});
   if(req.method==='GET'&&u.pathname==='/apps/status')return json(res,200,appStore.status());
@@ -30,6 +31,8 @@ const server=http.createServer(async(req,res)=>{
   return json(res,404,{error:'Not found'});
  }catch(e){return json(res,400,{error:e.message});}
 });
+const startup=require('./startup_home').start({luna,extract});
+server.on('close',()=>startup.stop());
 server.requestTimeout=10000;server.listen(Number(process.env.TANADOS_MANAGEMENT_PORT||8774),'127.0.0.1',()=>console.log('Local app management ready'));
 return server;
 }

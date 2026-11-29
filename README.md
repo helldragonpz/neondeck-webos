@@ -16,6 +16,8 @@ A console-style Home screen for rooted LG TVs, built on [CleanYourTV](https://gi
 - One themed shop for the official webOS Homebrew catalogue: browse, install, update, open and remove apps. Commercial streaming apps still require their normal installation and accounts.
 - Per-TV credentials, local-only helper services, preserved input labels and saved preferences, installation backup and rollback.
 
+The current source also includes a [startup fix](docs/STARTUP.md) that suppresses LG's automatic Home screen and opens NeonDeck once the replacement is ready, with standby/wake handling and a saved setting for recovery. A cold boot can show the last input while Homebrew starts.
+
 **Installable release v0.4.0. Tested on LG 55UR73003LA, firmware 33.31.75, webOS 25.** Other models need the checks in [Compatibility](docs/COMPATIBILITY.md). Root access, an aarch64 kernel, Node 16.20+ and the reviewed CleanYourTV frontend are required. Developer Mode alone cannot replace Home. This release cannot promise support for every LG TV.
 
 For installation using the remote, follow [TV-only setup and USB repair](docs/TV-SETUP.md). Get the setup IPK and USB ZIP from [Releases](https://github.com/helldragonpz/neondeck-webos/releases/latest). The USB route needs the setup app already installed; stock LG media apps cannot run it.
