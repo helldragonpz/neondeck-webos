@@ -1,6 +1,10 @@
 # Validation for the preview release
 
-Validation date: 27 November 2026. Hardware: LG 55UR73003LA, firmware 33.31.75, webOS 25 / SDK 10.3.2.
+Latest validation: 29 November 2026. Hardware: LG 55UR73003LA, firmware 33.31.75, webOS 25 / SDK 10.3.2. Earlier release checks are retained below.
+
+Version 0.6.0 adds browser checks for glass/solid materials, large wallpaper thumbnails, keyboard previews, preview-side persistence, storage actions, safe deletion confirmation and app preparation before launch. Sixty consecutive focus changes reuse the same cards. The complete existing browser regression suite also passes. These checks use fixtures; they do not measure physical remote latency.
+
+On the TV, Jellyfin, YouTube, Netflix, Prime Video and Disney+ opened after removing only their optional `requiredEULA: generalTerms` launch metadata. The agreement document remained byte-identical and consent flags stayed unchanged, with all five agreement records withdrawn. All five reviewed installed apps received the local manifest fix. The final setup package was installed and applied; the active, mounted and recovery Home hashes matched, all 47 wallpapers and local credentials were preserved, Home video playback was active and YouTube HTTPS returned 200. All 17 privacy controls still matched their requested values and automatic firmware updates remained blocked. The restricted management service also passed a simulated-app-update repair through the authenticated loopback API with only `CAP_CHOWN` and `NoNewPrivileges`; an unauthenticated policy change was rejected. Streaming account/DRM playback remains an owner check. [Implementation and controls](GLASS-AND-APP-LAUNCH.md).
 
 Version 0.2.0 adds TV-only setup packaging, USB payload validation, immediate pointer selection after keypresses, menu-row reuse, new clock controls and optional motion. Browser checks include pointer preview without clicking, 60 consecutive focus moves retaining the same row elements, and clock persistence. USB mount discovery and setup compatibility checks use synthetic fixtures. The setup IPK installed on the real TV and its packaged installer successfully applied the release to the existing Home. Fresh baseline setup and a physical flash-drive installation need owner testing; no stock-TV USB autorun or universal rooting claim is made.
 

@@ -19,6 +19,7 @@ jobs:
       - run: node tests/setup.cjs
       - run: node tests/startup.cjs
       - run: node tests/remote.cjs
+      - run: node tests/app-launch-policy.cjs
       - run: python3 -m unittest discover -s tests -p 'installer.py'
       - run: python3 -m unittest discover -s tests -p 'release.py'
       - run: python3 build.py

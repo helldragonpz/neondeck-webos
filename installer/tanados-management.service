@@ -4,7 +4,8 @@ Description=Local Home app catalogue and package management
 Type=simple
 User=root
 NoNewPrivileges=yes
-CapabilityBoundingSet=
+# Preserve installed manifests' existing owner/group during atomic replacement.
+CapabilityBoundingSet=CAP_CHOWN
 Nice=10
 CPUQuota=40%
 MemoryMax=96M

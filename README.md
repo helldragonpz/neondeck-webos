@@ -13,13 +13,14 @@ A console-style Home screen for rooted LG TVs, built on [CleanYourTV](https://gi
 - Four complete holiday icon sets replace the console, app and navigation artwork: Christmas, Easter, New Year and Halloween. Choose Automatic, Off or a holiday to use immediately.
 - Auto Theme matches Home icon colours to the selected wallpaper locally, with a saved manual override. Twelve icon styles, eleven focus animation choices, sizes, outlines, corners, dock opacity, clock size, image fit and dimming.
 - A visual Theme Studio and card-based App Shop with category tabs and remote navigation.
+- Glass menu surfaces, a Wallpaper Studio with large thumbnails, side previews and card-based storage controls. [Glass menus and local app launch checks](docs/GLASS-AND-APP-LAUNCH.md).
 - Kinetic and Minimal TV artwork families, six new effects that animate the actual symbol parts, adjustable motion speed and amount, and remote response controls. See [Icons, motion and remote response](docs/MOTION-AND-REMOTE.md).
 - One themed shop for the official webOS Homebrew catalogue: browse, install, update, open and remove apps. Commercial streaming apps still require their normal installation and accounts.
 - Per-TV credentials, local-only helper services, preserved input labels and saved preferences, installation backup and rollback.
 
 The [startup fix](docs/STARTUP.md) that suppresses LG's automatic Home screen and opens NeonDeck once the replacement is ready, with standby/wake handling and a saved setting for recovery. A cold boot can show the last input while Homebrew starts.
 
-**Installable release v0.5.0. Tested on LG 55UR73003LA, firmware 33.31.75, webOS 25.** Other models need the checks in [Compatibility](docs/COMPATIBILITY.md). Root access, an aarch64 kernel, Node 16.20+ and the reviewed CleanYourTV frontend are required. Developer Mode alone cannot replace Home. This release cannot promise support for every LG TV.
+**Installable release v0.6.0. Tested on LG 55UR73003LA, firmware 33.31.75, webOS 25.** Other models need the checks in [Compatibility](docs/COMPATIBILITY.md). Root access, an aarch64 kernel, Node 16.20+ and the reviewed CleanYourTV frontend are required. Developer Mode alone cannot replace Home. This release cannot promise support for every LG TV.
 
 For installation using the remote, follow [TV-only setup and USB repair](docs/TV-SETUP.md). Get the setup IPK and USB ZIP from [Releases](https://github.com/helldragonpz/neondeck-webos/releases/latest). The USB route needs the setup app already installed; stock LG media apps cannot run it.
 
@@ -35,9 +36,9 @@ Open **Customise → Holiday icon sets**. Christmas uses gingerbread controllers
 
 ## Settings and apps on the TV
 
-![Theme Studio on the real TV](docs/images/tv/theme-studio.png)
+![Glass Wallpaper Studio on the real TV](docs/images/tv/wallpaper-studio-060.png)
 
-Theme Studio provides colours, twelve icon finishes, animations, clock and layout controls. The [full gallery](docs/SHOWCASE.md) shows the actual App Shop, wallpaper previews, holiday controls and all four seasonal icon sets.
+Wallpaper Studio provides large gallery previews, downloads, seasonal playlists and storage cards. Choose the menu material under **Customise → Theme & appearance → Layout → Menu surface**. Theme Studio also provides colours, twelve icon finishes, animations, clock and layout controls. The [full gallery](docs/SHOWCASE.md) shows the actual App Shop, wallpaper previews, holiday controls and all four seasonal icon sets.
 
 Build and test locally with Python 3.10+ and Node 16.20+:
 
@@ -59,3 +60,5 @@ Version 0.3.1 adds distinct pixel, filled and duotone artwork alongside the orig
 Version 0.4.0 adds four original holiday icon sets with locally rendered SVG artwork and saved appearance controls. The documentation gallery now includes actual-TV display captures.
 
 Version 0.5.0 adds two complete 25-symbol artwork families, six new animations of actual symbol parts, a visual motion library, speed/amount controls, immediate Home/menu input handling, navigation wrapping and response diagnostics. Rapid card focus coalesces preview work to one frame. The earlier startup fix is included; native-app and physical remote latency remain separate owner checks.
+
+Version 0.6.0 adds glass menu materials, a landscape wallpaper gallery, card-based storage controls and a reversible local fix for LG's general-terms app launch gate on the reviewed model and firmware. Agreement choices remain unchanged. The local fix checks again after app updates while Home is foreground. See [details and controls](docs/GLASS-AND-APP-LAUNCH.md).

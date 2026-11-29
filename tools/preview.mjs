@@ -12,7 +12,7 @@ const catalogue=[{id:'example',title:'Neon Geometry',width:1920,height:1080},{id
 const store=[{id:'org.jellyfin.webos',title:'Jellyfin',category:'homemedia',description:'Stream your personal media library.',version:'1.2.0',installed:true},{id:'com.limelight.webos',title:'Moonlight',category:'streaming',description:'Stream games from your PC.',version:'1.6.0'},{id:'com.example.puzzle',title:'Number Puzzle',category:'game',description:'A remote-friendly puzzle game.',version:'1.0.0'}].concat(['Crystal Arcade','Media Player','Retro Games','Screen Tools','Cloud Stream','Number Maze','Pixel Quest','Local Cinema','Game Stream','Music Room','Display Tools','Puzzle Night','Night Player'].map((title,i)=>({id:'com.example.app'+i,title,version:'1.0.0',category:i%2?'game':'multimedia',description:'A sample app shown in the offline design preview.'}))).map(a=>({...a,size:2097152,installedVersion:a.installed?a.version:'',icon:'/apps/icon/'+a.id}));
 let page=fs.readFileSync(path.join(ROOT,'build/index.html'),'utf8').replace('<script>','<script>window.NEONDECK_MEDIA="http://127.0.0.1:8765/media";window.webOSSystem={launchParams:"{}"};localStorage.setItem("tanados.motion","off");localStorage.setItem("tanados.previewSide","left");',1);
 const theme=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/fixtures/theme-resolved.json')));
-let appJob={status:'idle'},lastInstalled='';
+let appJob={status:'idle'},lastInstalled='',removedWallpapers=0,launchPrivacy=true,preparedApps=[],launchedApps=[];
 let downloadCalls=0,lastDownloadQuality=0,downloadJob={status:'error',id:'mw-0123456789abcdef-2160',title:'Neon Geometry',quality:2160,kind:'wallpaper',error:'Synthetic conversion error',canRetry:true};
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost'),p=u.pathname;
@@ -34,11 +34,17 @@ const server=http.createServer((req,res)=>{
  if(p==='/media/download'){let b='';req.on('data',x=>b+=x);req.on('end',()=>{const d=JSON.parse(b);downloadCalls++;lastDownloadQuality=d.quality;downloadJob={status:'ready',id:d.id+(d.quality>720?'-'+d.quality:''),title:'Neon Geometry',quality:d.quality,progress:100};json(downloadJob);});return;}
  if(p==='/media/online/detail')return json({id:u.searchParams.get('id'),title:'Neon Geometry',poster:'/online/example.jpg',qualities:[720,1080,2160]});
  if(p==='/test/app-state')return json({lastInstalled});
+ if(p==='/media/apps/launch-privacy'){if(req.method==='POST'){let b='';req.on('data',x=>b+=x);req.on('end',()=>{launchPrivacy=JSON.parse(b).enabled;json({enabled:launchPrivacy});});return;}return json({enabled:launchPrivacy,checked:5,supportedApps:5,errors:[]});}
+ if(p==='/media/apps/prepare-launch'){let b='';req.on('data',x=>b+=x);req.on('end',()=>{preparedApps.push(JSON.parse(b).id);setTimeout(()=>json({enabled:launchPrivacy,errors:[],pendingReload:false}),200);});return;}
+ if(p==='/api/launch'){let b='';req.on('data',x=>b+=x);req.on('end',()=>{launchedApps.push(JSON.parse(b).id);json({returnValue:true});});return;}
+ if(p==='/test/launch-state')return json({prepared:preparedApps,launched:launchedApps});
+ if(p==='/test/wallpaper-state')return json({ids:catalogue.map(w=>w.id),removed:removedWallpapers});
+ if(p==='/media/remove'){let b='';req.on('data',x=>b+=x);req.on('end',()=>{const id=JSON.parse(b).id,i=catalogue.findIndex(w=>w.id===id);if(i>=0){catalogue.splice(i,1);removedWallpapers++;}json({removed:true});});return;}
  if(p==='/media/apps/status')return json(appJob);
  if(p==='/media/apps/install'){let body='';req.on('data',b=>body+=b);req.on('end',()=>{lastInstalled=JSON.parse(body).id;const a=store.find(x=>x.id===lastInstalled);if(a){a.installed=true;a.installedVersion=a.version;}appJob={status:'ready',message:'Installed'};json(appJob);});return;}
  if(p==='/media/apps/catalog')return json({source:'Preview catalogue',apps:store});
  if(p==='/media/apps/removable')return json({apps:[]});
- if(p==='/media/storage')return json({wallpapers:{free:300*1048576,libraryBytes:23*1048576,count:3,quotaBytes:256*1048576},apps:{free:300*1048576},warning:false,warningMB:128,reserveMB:64});
+ if(p==='/media/storage')return json({wallpapers:{free:300*1048576,libraryBytes:23*1048576,count:catalogue.length,quotaBytes:256*1048576},apps:{free:300*1048576},warning:false,warningMB:128,reserveMB:64});
  return json({returnValue:true});
 });
 await new Promise((r,j)=>{server.on('error',j);server.listen(8765,'127.0.0.1',r);});
@@ -54,7 +60,7 @@ try{
  const pick=async label=>{const ok=await evaluate('(()=>{const m=stack[stack.length-1];let i=m.items.findIndex(x=>x.label==='+JSON.stringify(label)+');if(i<0&&m.tabs){for(let t=0;t<m.tabs.length;t++){const items=m.tabs[t].build();if(items.some(x=>x.label==='+JSON.stringify(label)+')){menuTab(m,t);i=m.items.findIndex(x=>x.label==='+JSON.stringify(label)+');break;}}}if(i<0)return false;m.idx=i;m.ndZone="cards";drawMenu();pickMenu();return true;})()');if(!ok)throw Error('Missing '+label);await sleep(400);};
  const shot=async name=>{await sleep(500);await evaluate('document.getElementById("toast").style.display="none";0');const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.result.data,'base64'));console.log('Created '+name+'.png');};
  await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:'http://127.0.0.1:8765/home.html'});await sleep(1800);
- if(!process.argv.includes('--motion-only')){
+ if(!process.argv.includes('--motion-only')&&!process.argv.includes('--glass-only')){
  await evaluate('closeMenus();setFocus(1,0);0');await shot('home');
  await evaluate('act({_o:{action:"customize"}});0');await shot('appearance');
  if(process.argv.includes('--test')){
@@ -130,6 +136,7 @@ try{
  }
  }
  if(process.argv.includes('--test')){
+  if(!process.argv.includes('--glass-only')){
   // Exercise actual DOM key events, complete new artwork and motion, not only direct menu calls.
   await evaluate('closeMenus();NEONDECK_HOLIDAYS.setMode("off");NEONDECK_MOTION.setArtwork("kinetic");0');await sleep(80);
   const check=async(name,expr)=>{if(!await evaluate(expr))throw Error('FAIL '+name+' '+JSON.stringify(await evaluate('({dock:document.querySelectorAll("#dock .nd-motion-art").length,bar:document.querySelectorAll("#bar .nd-motion-art").length,icons:Array.from(document.querySelectorAll("#bar .pill")).map(n=>n._o)})')));console.log('PASS '+name);};
@@ -172,6 +179,32 @@ try{
   await check('App Shop buttons animate when focused','getComputedStyle(document.querySelector(".nd-card.f .store-icon")).animationName==="nd-app-focus"');
   await evaluate('NEONDECK_MOTION.put("motion","off");0');await check('Off also stops App Shop button effects','getComputedStyle(document.querySelector(".nd-card.f .store-icon")).animationName==="none"');
   await evaluate('NEONDECK_MOTION.put("motion","subtle");closeMenus();0');
+  }
+  if(!process.argv.includes('--motion-only')){
+   const verifyGlass=async(name,expr)=>{if(!await evaluate(expr))throw Error('FAIL '+name);console.log('PASS '+name);};
+   await evaluate('closeMenus();act({_o:{action:"tanados-wallpapers"}});0');await sleep(60);
+   await verifyGlass('Wallpaper dashboard uses glass cards and one cached background','document.querySelectorAll("#ov.nd-wallpaper-home .nd-card").length===8 && document.querySelectorAll("#ov .nd-menu-backdrop").length===1 && getComputedStyle(document.querySelector("#ov")).backgroundColor==="rgb(12, 19, 33)"');
+   await shot('wallpaper-studio');await pick('My wallpapers');await sleep(120);
+   await verifyGlass('Wallpaper gallery has large landscape thumbnails','document.querySelectorAll("#ov.nd-wallpapers .nd-card").length===3 && document.querySelector(".nd-card-art .store-icon").getBoundingClientRect().width>300 && document.querySelector(".nd-card-art .store-icon").getBoundingClientRect().height>180');
+   await evaluate('window._galleryRow=document.querySelector(".nd-card");window._galleryDraws=TANADOS_UI.menuFullDraws;window._galleryWork=performance.now();for(var i=0;i<60;i++)menuKey(i%2?38:40);window._galleryMs=performance.now()-_galleryWork;0');await sleep(50);
+   await verifyGlass('Sixty gallery moves reuse cards and coalesce preview work','document.querySelector(".nd-card")===_galleryRow && TANADOS_UI.menuFullDraws===_galleryDraws');console.log('60 glass gallery moves ms:',await evaluate('_galleryMs'));
+   await evaluate('menuKey(39);0');await sleep(50);
+   await verifyGlass('Gallery preview follows keyboard focus without a click','sideEl.classList.contains("nd-glass-preview") && sideEl.querySelector(".pt").textContent===stack[stack.length-1].items[stack[stack.length-1].idx].label');
+   await evaluate('NEONDECK_HOME.set("tanados.previewSide","right");0');await verifyGlass('Right-side preview choice is retained in the new gallery','sideEl.getBoundingClientRect().left>1300 && document.querySelector(".nd-card-grid").getBoundingClientRect().left<100');await evaluate('NEONDECK_HOME.set("tanados.previewSide","left");0');await shot('wallpaper-gallery');
+   await evaluate('closeMenus();act({_o:{action:"tanados-wallpapers"}});0');await pick('Storage & delete');await verifyGlass('Storage uses modern cards and displays real API space values','!!document.querySelector("#ov.nd-storage") && document.querySelector(".nd-hero-description").textContent.indexOf("300 MB")>=0');await shot('glass-storage');
+   await pick('Delete wallpapers');await evaluate('pickMenu();0');await verifyGlass('Delete confirmation defaults to Cancel','stack[stack.length-1].items[stack[stack.length-1].idx].label==="Cancel" && !!document.querySelector(".nd-card.destructive")');await pick('Cancel');
+   let before=(await(await fetch('http://127.0.0.1:8765/test/wallpaper-state')).json());if(before.removed!==0)throw Error('Cancel deleted a wallpaper');
+   await evaluate('pickMenu();0');await pick('Delete wallpaper');await sleep(300);
+   const after=(await(await fetch('http://127.0.0.1:8765/test/wallpaper-state')).json());if(after.removed!==1||after.ids.length!==before.ids.length-1)throw Error('Confirmed gallery deletion failed');console.log('PASS Confirmed wallpaper deletion refreshes the gallery');
+   await evaluate('closeMenus();NEONDECK_GLASS.menu();0');await shot('glass-controls');await pick('Solid / fastest');await verifyGlass('Solid mode removes the blur layer','NEONDECK_GLASS.selected()==="solid" && !document.querySelector("#ov .nd-menu-backdrop")');
+   await evaluate('NEONDECK_GLASS.menu();0');await pick('Soft glass');await send('Page.reload');await sleep(800);await verifyGlass('Glass preference survives reload','NEONDECK_GLASS.selected()==="glass"');
+   await evaluate('NEONDECK_GLASS.privacyMenu();0');await sleep(180);await verifyGlass('Local app privacy offers an explicit reversible control','stack[stack.length-1].title==="App launch privacy" && stack[stack.length-1].items.some(x=>x.label==="Restore original app checks")');
+   await verifyGlass('Privacy explanation stays above the panel footer','document.querySelector(".nd-hero-description").getBoundingClientRect().bottom < document.querySelector(".nd-hero-foot").getBoundingClientRect().top && getComputedStyle(document.querySelector(".nd-palette-strip")).display==="none"');
+   await pick('Restore original app checks');await sleep(200);await verifyGlass('Local launch policy can be disabled from the TV UI','stack[stack.length-1].items.some(x=>x.label==="Use local launch fix")');await pick('Use local launch fix');await sleep(150);await evaluate('closeMenus();0');
+   await evaluate('window._testHidden=false;Object.defineProperty(document,"hidden",{configurable:true,get:function(){return _testHidden;}});launch("netflix");_testHidden=true;0');await sleep(350);
+   const cancelledLaunch=await(await fetch('http://127.0.0.1:8765/test/launch-state')).json();if(cancelledLaunch.launched.length)throw Error('Pending launch covered a page that lost visibility');
+   await evaluate('_testHidden=false;launch("netflix");0');await sleep(350);const preparedLaunch=await(await fetch('http://127.0.0.1:8765/test/launch-state')).json();if(preparedLaunch.prepared.length!==2||preparedLaunch.launched[0]!=="netflix")throw Error('Launch preparation did not precede the normal launcher');await evaluate('delete document.hidden;0');console.log('PASS Streaming launch prepares local policy and preserves a page that loses visibility');
+  }
   await send('Page.navigate',{url:'http://127.0.0.1:8765/setup.html'});await sleep(350);if(!await evaluate('!document.getElementById("install").disabled'))throw Error('Setup app preflight failed');await evaluate('document.getElementById("quality").value="2160";document.getElementById("install").click();0');await sleep(100);if(!await evaluate('_setupCommand.indexOf("install 2160")>0'))throw Error('Setup did not request 4K installation');await sleep(2200);await evaluate('document.getElementById("usb").click();0');await sleep(100);if(!await evaluate('_setupCommand.indexOf("usb 2160 0")>0'))throw Error('USB button did not select the validated bundle');console.log('PASS setup app quality, remote actions and USB selection');
  }
 }finally{if(ws)ws.close();server.close();/* Only the isolated preview browser's process group. */try{process.kill(-chrome.pid,'SIGTERM');}catch(_){chrome.kill();}await sleep(250);try{process.kill(-chrome.pid,'SIGKILL');}catch(_){}if(chrome.exitCode===null)await Promise.race([new Promise(r=>chrome.once('exit',r)),sleep(2000)]);try{fs.rmSync(userDir,{recursive:true,force:true,maxRetries:10,retryDelay:100});}catch(e){if(e.code!=='ENOTEMPTY')throw e;console.warn('Preview passed; temporary browser files will be cleared by the operating system.');}}

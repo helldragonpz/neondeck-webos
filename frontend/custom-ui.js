@@ -1,7 +1,7 @@
 /* Local personalisation of the installed launcher. ES5 for the TV renderer. */
 (function () {
   if (typeof tile !== 'function' || typeof act !== 'function' || window.TANADOS_UI) return;
-  var state = (window.TANADOS_UI = { version: 10, motion: false, videoReady: false });
+  var state = (window.TANADOS_UI = { version: 11, motion: false, videoReady: false });
   ICONS.shop='<path d="M5 7h14l2 14H3Z"/><path d="M8 7V5a4 4 0 0 1 8 0v2M9 14h6m-3-3v6"/>';
   var labels = window.NEONDECK_INPUTS || {};
   var artNames = {'com.webos.app.hdmi1':'tvbox','com.webos.app.hdmi2':'ps4','com.webos.app.hdmi3':'ps5','amazon':'prime','com.disney.disneyplus-prod':'disney','org.jellyfin.webos':'jellyfin','youtube.leanback.v4':'youtube','netflix':'netflix','org.webosbrew.hbchannel':'shop'};
@@ -102,7 +102,7 @@
   }
   function seasonPlaylist(kind){
     openBuilt({christmas:'Christmas playlist',easter:'Easter playlist',newyear:'New Year playlist',halloween:'Halloween playlist'}[kind],function(){
-      var pool=seasonPool(kind).map(function(w){return w.id;});var entries=library.map(function(w){return {label:w.title,sub:pool.indexOf(w.id)>=0?'Included':'Off',tanadosPoster:w.id,desc:'Choose one or more videos. Automatic rotation uses this playlist during the holiday.',stay:true,fn:function(){var next=pool.slice(),i=next.indexOf(w.id);if(i>=0)next.splice(i,1);else next.push(w.id);save('tanados.playlist.'+kind,JSON.stringify(next));applySeason();}};});
+      var pool=seasonPool(kind).map(function(w){return w.id;});var entries=library.map(function(w){return {label:w.title,sub:pool.indexOf(w.id)>=0?'Included':'Off',tanadosPoster:w.id,ndWidth:w.width,ndHeight:w.height,ndBytes:w.bytes,ndSeason:w.season,desc:'Choose one or more videos. Automatic rotation uses this playlist during the holiday.',stay:true,fn:function(){var next=pool.slice(),i=next.indexOf(w.id);if(i>=0)next.splice(i,1);else next.push(w.id);save('tanados.playlist.'+kind,JSON.stringify(next));applySeason();}};});
       entries.push({label:'Find more holiday wallpapers',stay:true,fn:function(){searchOnline(kind==='easter'?'spring':kind==='newyear'?'new year':kind,1);}});return entries;
     });
   }
@@ -190,7 +190,7 @@
     });
   }
   function libraryItems(){
-    var items=library.map(function(w){return {label:w.title,sub:w.id===selected?'Selected':w.height?w.height+'p':'',tanadosPoster:w.id,
+    var items=library.map(function(w){return {label:w.title,sub:w.id===selected?'Selected':w.height?w.height+'p':'',tanadosPoster:w.id,ndWidth:w.width,ndHeight:w.height,ndBytes:w.bytes,ndSeason:w.season,
       desc:'Animated video · '+(w.durationLabel||'Local loop')+'\nOK uses this wallpaper. Delete options are in Storage & delete.',fn:function(){choose(w.id,true);}};});
     if(!items.length)items.push({note:'Your library is empty. Find a wallpaper to download.'});return items;
   }
@@ -283,7 +283,7 @@
     }}]);
   }
   function manageDownloads(){
-    loadLibrary(false,function(){openMenu('Delete wallpapers',library.length?library.map(function(w){return {label:w.title,sub:w.height?w.height+'p':'',tanadosPoster:w.id,desc:'Delete this wallpaper to free TV storage. You can download it again later.',stay:true,fn:function(){deleteWallpaper(w);}};}):[{note:'No wallpapers saved.'},{label:'Find wallpapers',stay:true,fn:searchMenu}]);});
+    loadLibrary(false,function(){openMenu('Delete wallpapers',library.length?library.map(function(w){return {label:w.title,sub:w.height?w.height+'p':'',tanadosPoster:w.id,ndWidth:w.width,ndHeight:w.height,ndBytes:w.bytes,ndSeason:w.season,desc:'Delete this wallpaper to free TV storage. You can download it again later.',stay:true,fn:function(){deleteWallpaper(w);}};}):[{note:'No wallpapers saved.'},{label:'Find wallpapers',stay:true,fn:searchMenu}]);});
   }
   function formatBytes(n){return n>=1073741824?(n/1073741824).toFixed(1)+' GB':Math.round(n/1048576)+' MB';}
   var storageState=null;
@@ -397,7 +397,7 @@
       {label:'More launcher settings',stay:true,fn:function(){customizeMenu();}}
     ];});
   }
-  window.NEONDECK_HOME={media:media,palettes:palettes,get:stored,set:function(k,v){save(k,v);applyAppearance();},library:function(){return library.slice();},selected:function(){return selected;},appearance:appearanceMenu,api:callMedia};
+  window.NEONDECK_HOME={media:media,palettes:palettes,get:stored,set:function(k,v){save(k,v);applyAppearance();},library:function(){return library.slice();},selected:function(){return selected;},appearance:appearanceMenu,api:callMedia,details:onlineDetails};
   applyAppearance();
 
   var originalAct = act;

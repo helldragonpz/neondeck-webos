@@ -12,6 +12,8 @@ node /var/lib/tanados-tv/neondeck-uninstall.js
 
 The backup is `/var/lib/tanados-tv/neondeck-backup/`. Rollback preserves wallpaper files and restores the saved LG **Home Auto Launch** setting. If CleanYourTV existed before NeonDeck, its previous UI returns. To restore LG Home afterwards, use CleanYourTV Manager's own Home disable or uninstall action. See [power-on behaviour and startup recovery](STARTUP.md).
 
+Version 0.6.0 also restores the reviewed apps' local LG launch prerequisite during uninstall, without accepting agreements. Backup metadata stays in `/var/lib/tanados-tv/app-launch-policy/`; see [glass menus and app launch checks](GLASS-AND-APP-LAUNCH.md). A newer app version is preserved.
+
 To prevent NeonDeck's hooks from running on the next boot:
 
 ```sh

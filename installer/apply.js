@@ -11,12 +11,12 @@ for(const [name,hash]of Object.entries(manifest)){if(name.includes('..')||name.s
 try{const secret=fs.readFileSync(W+'/gallery.token','utf8').trim();for(const route of ['/download/status','/apps/status']){const j=JSON.parse(cmd('curl',['-fsS','-m','3','-H','X-Tanados-Token: '+secret,'http://127.0.0.1:8775'+route]));if(['downloading','converting','installing','removing'].includes(j.status))throw Error('BUSY: wait for the current operation');}}catch(e){if(e.message.startsWith('BUSY:'))throw e;}
 const original=digest(D+'/app/index.html');if(original!==profile.frontend)throw Error('Home changed since preflight; nothing applied');
 const files=[];
-for(const name of ['media_server.js','wallpaper_provider.js','network.js','storage.js','management_server.js','app_store.js','startup_home.js'])files.push([T+'/service/'+name,W+'/'+name]);
+for(const name of ['media_server.js','wallpaper_provider.js','network.js','storage.js','management_server.js','app_store.js','startup_home.js','app_launch_policy.js'])files.push([T+'/service/'+name,W+'/'+name]);
 for(const name of ['tanados-media.service','tanados-management.service'])files.push([T+'/installer/'+name,W+'/'+name]);
 files.push([T+'/index.html',D+'/app/index.html'],[T+'/theme/theme.json',D+'/themes/neon/theme.json'],[T+'/installer/restore.js',R+'/restore-personal-ui.js'],[T+'/installer/guard.js',R+'/neondeck-guard.js'],[T+'/installer/uninstall.js',R+'/neondeck-uninstall.js']);
 files.push([T+'/installer/startup-settings.js',R+'/neondeck-startup-settings.js']);
 for(const name of ['09-tanados-ui','09-tanados-video','09-tanados-management'])files.push([T+'/installer/'+name,'/var/lib/webosbrew/init.d/'+name]);
-const snapshot=[...new Set(files.map(x=>x[1]).concat([D+'/config.json',D+'/app/personal-key.js',S+'/index.html',S+'/personal-key.js',S+'/theme.json',R+'/neondeck-profile.json',R+'/neondeck-startup.json',R+'/neondeck-startup-backup.json']))];
+const snapshot=[...new Set(files.map(x=>x[1]).concat([D+'/config.json',D+'/app/personal-key.js',S+'/index.html',S+'/personal-key.js',S+'/theme.json',R+'/neondeck-profile.json',R+'/neondeck-startup.json',R+'/neondeck-startup-backup.json',R+'/app-launch-policy.json']))];
 fs.mkdirSync(B,{recursive:true,mode:0o700});fs.chmodSync(B,0o700);
 if(!fs.existsSync(B+'/manifest.json')){
  const records=[];snapshot.forEach((dest,i)=>{const exists=fs.existsSync(dest),copy=String(i)+'.backup';if(exists)fs.copyFileSync(dest,B+'/'+copy);records.push({dest,exists,copy});});
@@ -37,6 +37,7 @@ fs.mkdirSync('/var/lib/tanados-tv-media-bin',{recursive:true});if(fs.existsSync(
 let conf={};try{conf=require(D+'/config.js').main();conf.update('NeonDeck installer',c=>{c.theme={id:'neon',accent:''};const bar=c.topbar||[{label:'Inputs',icon:'inputs',action:'inputs'},{label:'Apps',icon:'grid',action:'tanados-apps'},{label:'Settings',icon:'settings',app:'com.palm.app.settings'}];if(!bar.some(b=>b.action==='tanados-shop'))bar.push({label:'App Shop',icon:'shop',action:'tanados-shop'});if(!bar.some(b=>b.action==='tanados-wallpapers'))bar.push({label:'Wallpapers',icon:'photo',action:'tanados-wallpapers'});c.topbar=bar;});}catch(e){throw Error('Could not update launcher configuration: '+e.message);}
 fs.writeFileSync(R+'/neondeck-profile.json',JSON.stringify({model:profile.model,firmware:profile.firmware,sdk:profile.sdk,maxQuality:profile.maxQuality},null,2),{mode:0o600});
 require(R+'/neondeck-startup-settings.js').create().install();
+require(W+'/app_launch_policy.js').create().setup(profile);
 let unit=fs.readFileSync(W+'/tanados-media.service','utf8').replace(/Environment=TANADOS_MAX_QUALITY=\d+\n/g,'');unit=unit.replace('[Service]\n','[Service]\nEnvironment=TANADOS_MAX_QUALITY='+profile.maxQuality+'\n');fs.writeFileSync(W+'/tanados-media.service',unit);
 for(const unitName of ['tanados-media.service','tanados-management.service']){const link='/run/systemd/system/'+unitName;try{fs.unlinkSync(link);}catch(_){}fs.symlinkSync(W+'/'+unitName,link);}
 cmd('systemctl',['daemon-reload']);cmd('systemctl',['restart','tanados-management.service']);cmd('systemctl',['restart','tanados-media.service']);
